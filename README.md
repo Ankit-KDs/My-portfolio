@@ -20,7 +20,7 @@ Personal portfolio showcasing my backend and full-stack projects, technical skil
   - **RED404 (BloodRed404)** — Real-Time Emergency Blood Donation Platform
   - **Smart-City Complaint Management System** — Civic Grievance Portal
 - **Skills:** Opposite-direction technology marquee with interactive category filters
-- **Achievements & Certifications:** NPTEL Programming in Java (Elite & Silver), HackerRank CodeQuest 2026, and live deployment highlight
+- **Achievements & Certifications:** NPTEL Programming in Java (Elite & Silver), LeetCode DSA (150+ Solved), and HackerRank CodeQuest 2026
 - **Contact:** Direct email, LinkedIn, GitHub, LeetCode link, and one-click copy email toast
 
 ## Run Locally

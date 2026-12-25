@@ -234,25 +234,29 @@ export const portfolioData = {
       badges: ['Elite', 'Silver'],
       meta: 'IIT Kharagpur · Jan–Apr 2026',
       description:
-        'Earned the NPTEL Elite & Silver certification from IIT Kharagpur upon completing the 12-week Programming in Java course.',
-      certificateUrl: '/JAVA%20certificate%20NPTEL.pdf',
+        'Earned the NPTEL Elite & Silver certification from IIT Kharagpur with a 78%+ score in the 12-week Programming in Java course.',
+      actionLabel: 'View Certificate',
+      actionUrl: '/certificates/nptel-java.pdf',
+    },
+    {
+      id: 'leetcode',
+      title: 'Competitive Programming — LeetCode',
+      badges: ['150+ Solved', 'DSA'],
+      meta: 'Data Structures & Algorithms · Ongoing',
+      description:
+        'Solved 150+ algorithmic problems across Arrays, Linked Lists, Trees, Graphs, and Dynamic Programming using Java.',
+      actionLabel: 'View Profile',
+      actionUrl: 'https://leetcode.com/u/ankit9884/',
     },
     {
       id: 'codequest',
       title: 'HackerRank CodeQuest 2026',
-      badges: ['Completed'],
-      meta: 'May 2026',
-      description: 'Completed the coding challenge (May 2026).',
-      certificateUrl: null,
-    },
-    {
-      id: 'red404-deployment',
-      title: 'Live Production Deployment',
-      badges: ['Live Cloud Build'],
-      meta: 'Render & Railway',
+      badges: ['Participation'],
+      meta: 'HackerRank · May 2026',
       description:
-        'Independently built and deployed the RED404 emergency donor-matching platform live on Render and Railway.',
-      certificateUrl: null,
+        "Earned a Certificate of Participation in HackerRank's CodeQuest 2026 coding challenge.",
+      actionLabel: 'View Certificate',
+      actionUrl: '/certificates/codequest-2026.pdf',
     },
   ],
 

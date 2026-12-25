@@ -1,19 +1,22 @@
 import { useReducedMotion } from 'framer-motion'
-import { Award, Cloud, ExternalLink } from 'lucide-react'
+import { Award, ExternalLink, Trophy } from 'lucide-react'
 import { portfolioData } from '../data/portfolio'
 import GlowCard from './GlowCard'
+import { LeetCodeIcon } from './Icons'
 import SectionHeading from './SectionHeading'
 
 const iconMap = {
   'nptel-java': Award,
-  codequest: Award,
-  'red404-deployment': Cloud,
+  leetcode: LeetCodeIcon,
+  codequest: Trophy,
 }
 
 const badgeStyleMap = {
   Elite: 'bg-[#1E3A8A]/10 text-[#1E3A8A] border-[#1E3A8A]/25',
   Silver: 'bg-[#475569]/10 text-[#334155] border-[#475569]/25',
-  'Live Cloud Build': 'bg-[#059669]/10 text-[#047857] border-[#059669]/25',
+  '150+ Solved': 'bg-[#EA580C]/10 text-[#C2410C] border-[#EA580C]/25',
+  DSA: 'bg-[#1E3A8A]/10 text-[#1E3A8A] border-[#1E3A8A]/25',
+  Participation: 'bg-[#059669]/10 text-[#047857] border-[#059669]/25',
 }
 
 export default function Achievements() {
@@ -75,15 +78,15 @@ export default function Achievements() {
                     </p>
                   </div>
 
-                  {item.certificateUrl && (
+                  {(item.actionUrl || item.certificateUrl) && (
                     <div className="pt-3 border-t border-[#1E3A8A]/10">
                       <a
-                        href={item.certificateUrl}
+                        href={item.actionUrl || item.certificateUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#1E3A8A] hover:text-[#EA580C] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A8A] rounded"
                       >
-                        <span>View Certificate</span>
+                        <span>{item.actionLabel || 'View Certificate'}</span>
                         <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                       </a>
                     </div>
