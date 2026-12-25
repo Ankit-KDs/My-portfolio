@@ -48,15 +48,15 @@ export const portfolioData = {
     },
     {
       id: 'projects',
-      value: 3,
+      value: 4,
       suffix: '',
       label: 'Full-Stack Projects',
     },
     {
       id: 'deployments',
-      value: 1,
+      value: 2,
       suffix: '',
-      label: 'Live Cloud Deployment (RED404)',
+      label: 'Live Cloud Deployments',
     },
   ],
 
@@ -70,8 +70,39 @@ export const portfolioData = {
 
   projects: [
     {
-      id: 'red404',
+      id: 'pricematrix',
       featured: true,
+      title: 'PriceMatrix — B2B Pricing & Quotation Engine',
+      shortTitle: 'PriceMatrix',
+      statusBadge: 'Live on Render & TiDB',
+      isLive: true,
+      liveUrl: 'https://pricematrix-lx7v.onrender.com',
+      githubUrl: 'https://github.com/Ankit-KDs/PriceMatrix',
+      flow: ['Quote rules', '15% margin cap', 'Row lock', 'Checkout'],
+      previews: [
+        { src: '/projects/PriceMatrix.png', label: 'Dashboard' },
+      ],
+      techStack: [
+        'Java 17+',
+        'Spring Boot',
+        'MySQL / TiDB',
+        'Flyway',
+        'HikariCP',
+        'Docker',
+        'k6',
+      ],
+      summary:
+        'A Spring Boot B2B pricing and checkout engine built for deterministic multi-rule quoting, strict financial precision, and safe high-concurrency promo redemptions.',
+      highlights: [
+        'Built a stacked rule engine (bulk, customer tier, and promo codes) with an enforced 15% margin protection cap and BigDecimal (HALF_UP) precision.',
+        'Prevented coupon overselling under concurrent checkouts using native SQL pessimistic row locking (SELECT ... FOR UPDATE), verified with a live 50-request concurrency test (0 oversells).',
+        'Load-tested with k6 (30 VUs, 11,379 requests) and tuned HikariCP pooling (10 → 30), cutting p95 latency from 432.68ms to 74.56ms and doubling throughput to 162.37 req/s at 0% error rate.',
+        'Automated Flyway migrations, GitHub Actions CI, Swagger docs, and Docker deployment on Render + TiDB Cloud.',
+      ],
+    },
+    {
+      id: 'red404',
+      featured: false,
       title: 'RED404 (BloodRed404)',
       shortTitle: 'RED404',
       statusBadge: 'Live on Render & Railway',

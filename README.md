@@ -16,6 +16,7 @@ Personal portfolio showcasing my backend and full-stack projects, technical skil
 - **Hero:** Portrait showcase, dynamic role loop, resume download, and coding/social links
 - **About:** Bio overview paired with a structured `profile.json` summary
 - **Projects:** 3D Coverflow showcase with multi-page previews and case-study modals for:
+  - **PriceMatrix** — B2B Pricing & Quotation Engine
   - **RED404 (BloodRed404)** — Real-Time Emergency Blood Donation Platform
   - **Collaborative Learning Platform** — Peer Learning & Doubt Resolution Platform
   - **Smart-City Complaint Management System** — Civic Grievance Portal

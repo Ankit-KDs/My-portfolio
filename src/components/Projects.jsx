@@ -299,7 +299,8 @@ export default function Projects({ onSelectProject }) {
     const diff = (idx - activeIndex + total) % total
     if (diff === 0) return 0
     if (diff === 1) return 1
-    return -1
+    if (diff === total - 1) return -1
+    return 2
   }
 
   return (
@@ -361,28 +362,41 @@ export default function Projects({ onSelectProject }) {
           {projects.map((project, idx) => {
             const rel = getRelativeOffset(idx)
             const isCenter = rel === 0
+            const isHiddenBack = rel === 2
 
             return (
               <motion.div
                 key={project.id}
                 animate={
-                  shouldReduceMotion
+                  isHiddenBack
                     ? {
-                        x: rel * 380,
-                        scale: isCenter ? 1 : 0.84,
-                        opacity: isCenter ? 1 : 0.62,
-                        zIndex: isCenter ? 30 : 10,
+                        x: 0,
+                        scale: 0.72,
+                        rotateY: 0,
+                        opacity: 0,
+                        zIndex: 0,
                       }
-                    : {
-                        x: rel * 380,
-                        scale: isCenter ? 1 : 0.84,
-                        rotateY: rel * -20,
-                        opacity: isCenter ? 1 : 0.68,
-                        zIndex: isCenter ? 30 : 10,
-                      }
+                    : shouldReduceMotion
+                      ? {
+                          x: rel * 380,
+                          scale: isCenter ? 1 : 0.84,
+                          opacity: isCenter ? 1 : 0.62,
+                          zIndex: isCenter ? 30 : 10,
+                        }
+                      : {
+                          x: rel * 380,
+                          scale: isCenter ? 1 : 0.84,
+                          rotateY: rel * -20,
+                          opacity: isCenter ? 1 : 0.68,
+                          zIndex: isCenter ? 30 : 10,
+                        }
                 }
                 transition={{ type: 'spring', stiffness: 260, damping: 28 }}
-                style={{ transformStyle: 'preserve-3d' }}
+                style={{
+                  transformStyle: 'preserve-3d',
+                  pointerEvents: isHiddenBack ? 'none' : 'auto',
+                }}
+                aria-hidden={isHiddenBack}
                 className={
                   isCenter
                     ? 'relative w-[640px] xl:w-[680px]'
