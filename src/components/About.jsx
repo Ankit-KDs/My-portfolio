@@ -131,9 +131,9 @@ export default function About() {
                   {', '}
                   <span className="text-[#FDBA74]">&quot;Spring Boot&quot;</span>
                   {', '}
-                  <span className="text-[#FDBA74]">&quot;Python&quot;</span>
+                  <span className="text-[#FDBA74]">&quot;Spring Security&quot;</span>
                   {',\n    '}
-                  <span className="text-[#FDBA74]">&quot;Flask&quot;</span>
+                  <span className="text-[#FDBA74]">&quot;JWT&quot;</span>
                   {', '}
                   <span className="text-[#FDBA74]">&quot;Hibernate (JPA)&quot;</span>
                   {', '}

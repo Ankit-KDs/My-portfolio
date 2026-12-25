@@ -18,7 +18,6 @@ Personal portfolio showcasing my backend and full-stack projects, technical skil
 - **Projects:** 3D Coverflow showcase with multi-page previews and case-study modals for:
   - **PriceMatrix** — B2B Pricing & Quotation Engine
   - **RED404 (BloodRed404)** — Real-Time Emergency Blood Donation Platform
-  - **Collaborative Learning Platform** — Peer Learning & Doubt Resolution Platform
   - **Smart-City Complaint Management System** — Civic Grievance Portal
 - **Skills:** Opposite-direction technology marquee with interactive category filters
 - **Achievements & Certifications:** NPTEL Programming in Java (Elite & Silver), Saylor CS105 Python, HackerRank CodeQuest 2026, and live deployment highlight
