@@ -238,15 +238,6 @@ export const portfolioData = {
       certificateUrl: '/JAVA%20certificate%20NPTEL.pdf',
     },
     {
-      id: 'saylor-python',
-      title: 'CS105: Introduction to Python',
-      badges: ['Saylor University', 'IACET Accredited'],
-      meta: 'June 2026 · 41 Hours',
-      description:
-        'Completed Saylor University’s CS105: Introduction to Python certification course covering core Python programming.',
-      certificateUrl: '/Python_certificate_86%25.pdf',
-    },
-    {
       id: 'codequest',
       title: 'HackerRank CodeQuest 2026',
       badges: ['Completed'],

@@ -1,12 +1,11 @@
 import { useReducedMotion } from 'framer-motion'
-import { Award, Cloud, ExternalLink, ShieldCheck } from 'lucide-react'
+import { Award, Cloud, ExternalLink } from 'lucide-react'
 import { portfolioData } from '../data/portfolio'
 import GlowCard from './GlowCard'
 import SectionHeading from './SectionHeading'
 
 const iconMap = {
   'nptel-java': Award,
-  'saylor-python': ShieldCheck,
   codequest: Award,
   'red404-deployment': Cloud,
 }
@@ -14,8 +13,6 @@ const iconMap = {
 const badgeStyleMap = {
   Elite: 'bg-[#1E3A8A]/10 text-[#1E3A8A] border-[#1E3A8A]/25',
   Silver: 'bg-[#475569]/10 text-[#334155] border-[#475569]/25',
-  'Saylor University': 'bg-[#EA580C]/10 text-[#C2410C] border-[#EA580C]/25',
-  'IACET Accredited': 'bg-[#059669]/10 text-[#047857] border-[#059669]/25',
   'Live Cloud Build': 'bg-[#059669]/10 text-[#047857] border-[#059669]/25',
 }
 
@@ -30,7 +27,7 @@ export default function Achievements() {
           title="Achievements & Certifications"
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
           {portfolioData.achievements.map((item, index) => {
             const Icon = iconMap[item.id] || Award
             return (
