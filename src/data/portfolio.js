@@ -53,10 +53,11 @@ export const portfolioData = {
       label: 'Full-Stack Projects',
     },
     {
-      id: 'deployments',
-      value: 2,
-      suffix: '',
-      label: 'Live Cloud Deployments',
+      id: 'github-contributions',
+      value: 600,
+      suffix: '+',
+      label: 'GitHub Contributions',
+      href: 'https://github.com/Ankit-KDs',
     },
   ],
 
