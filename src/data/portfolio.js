@@ -108,7 +108,7 @@ export const portfolioData = {
       statusBadge: 'Live on Render & Railway',
       isLive: true,
       liveUrl: 'https://bloodred404.onrender.com/',
-      githubUrl: null,
+      githubUrl: 'https://github.com/Ankit-KDs/BloodRed404',
       flow: ['Request', 'Nearby donors', 'Alerts'],
       previews: [
         { src: '/projects/red4041.png', label: 'Home' },
@@ -140,10 +140,10 @@ export const portfolioData = {
       featured: false,
       title: 'Smart-City Complaint Management System',
       shortTitle: 'Smart-City Portal',
-      statusBadge: 'Refining for GitHub Release',
+      statusBadge: 'Open Source on GitHub',
       isLive: false,
       liveUrl: null,
-      githubUrl: null,
+      githubUrl: 'https://github.com/Ankit-KDs/SmartCity-Complaint-Management-System',
       flow: ['Submit complaint', 'Track', 'Manage'],
       previews: [
         { src: '/projects/smart1.png', label: 'Home' },
