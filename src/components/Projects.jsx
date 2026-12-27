@@ -89,7 +89,6 @@ function FolderProjectCard({
                   <img
                     src={currentPreview.src}
                     alt={`${project.title} — ${currentPreview.label}`}
-                    loading="lazy"
                     className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]"
                   />
                 </div>

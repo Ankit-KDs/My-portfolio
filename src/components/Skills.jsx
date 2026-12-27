@@ -195,9 +195,9 @@ function MobileConcentricOrbit({
       (a, b) => getShortSkillLabel(a.name).length - getShortSkillLabel(b.name).length
     )
     return [
-      { id: 'inner', radius: 74, duration: 28, direction: 1, items: byLen.slice(0, 7) },
-      { id: 'middle', radius: 110, duration: 38, direction: -1, items: byLen.slice(7, 19) },
-      { id: 'outer', radius: 146, duration: 48, direction: 1, items: byLen.slice(19) },
+      { id: 'inner', radius: 74, duration: 54, direction: 1, items: byLen.slice(0, 7) },
+      { id: 'middle', radius: 110, duration: 60, direction: -1, items: byLen.slice(7, 19) },
+      { id: 'outer', radius: 146, duration: 68, direction: 1, items: byLen.slice(19) },
     ]
   }, [allSkills])
 
@@ -297,40 +297,15 @@ function MobileConcentricOrbit({
         </div>
       </div>
 
-      {/* Interactive Mobile Legend / Selected Skill Strip */}
-      <div className="mt-6 max-w-md mx-auto">
-        {selectedSkill && (
-          <div className="mb-4 px-4 py-2.5 rounded-full bg-[#F6F5F1] border border-[#E3E1DB] flex items-center justify-center gap-2.5 text-xs">
-            <SkillLogo name={selectedSkill.name} className="w-5 h-5" />
-            <span className="font-semibold text-[#0E0E0E]">{selectedSkill.name}</span>
-            <span className="text-[#9A9A9A]">·</span>
-            <span className="text-[#6B6B6B]">{selectedSkill.category}</span>
-          </div>
-        )}
-
-        <div className="flex flex-wrap justify-center gap-3">
-          {allSkills.map((skill) => {
-            const isHighlighted = activeTab === 'all' || skill.categoryId === activeTab
-            return (
-              <button
-                key={`mob-leg-${skill.name}`}
-                type="button"
-                onClick={() => onSelectSkill(skill)}
-                className={`inline-flex flex-col items-center gap-1 p-1.5 transition-all duration-300 cursor-pointer ${
-                  isHighlighted
-                    ? 'opacity-100 scale-100'
-                    : 'opacity-20 grayscale scale-95'
-                }`}
-              >
-                <SkillLogo name={skill.name} className="w-7 h-7" />
-                <span className="text-[10px] font-medium text-[#3F3F46] whitespace-nowrap">
-                  {getShortSkillLabel(skill.name)}
-                </span>
-              </button>
-            )
-          })}
+      {/* Tapped Skill Readout Pill Only (No duplicate skill list below) */}
+      {selectedSkill && (
+        <div className="mt-4 max-w-xs mx-auto px-4 py-2 rounded-full bg-[#F6F5F1] border border-[#E3E1DB] flex items-center justify-center gap-2 text-xs">
+          <SkillLogo name={selectedSkill.name} className="w-5 h-5" />
+          <span className="font-semibold text-[#0E0E0E]">{selectedSkill.name}</span>
+          <span className="text-[#9A9A9A]">·</span>
+          <span className="text-[#6B6B6B]">{selectedSkill.category}</span>
         </div>
-      </div>
+      )}
     </div>
   )
 }

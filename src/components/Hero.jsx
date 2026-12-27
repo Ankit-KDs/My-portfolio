@@ -286,20 +286,20 @@ export default function Hero() {
       <div className="relative z-30 max-w-[1640px] w-full mx-auto px-5 sm:px-8 lg:px-14 mt-1 lg:mt-auto lg:pb-10 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-end pointer-events-none">
         {/* Bottom-Left Headline, Live Badge, and Mode Switcher Only */}
         <div className="lg:col-span-5 text-center lg:text-left pointer-events-auto">
-          <h1 className="font-display font-semibold text-2xl sm:text-[1.75rem] lg:text-[1.9rem] tracking-tight leading-[1.1]">
+          <h1 className="font-display font-semibold text-[clamp(18px,4.9vw,28px)] sm:text-[1.75rem] lg:text-[1.85rem] tracking-tight leading-[1.18]">
             <span
-              className={`block transition-colors duration-500 ${
+              className={`h-[1.2em] flex items-center justify-center lg:justify-start whitespace-nowrap transition-colors duration-500 ${
                 isDeveloper ? 'text-[#0E0E0E]' : 'text-[#9A9A9A]'
               }`}
             >
               {isDeveloper ? 'I architect in Java.' : hero.name}
             </span>
             <span
-              className={`block transition-colors duration-500 ${
+              className={`h-[1.2em] flex items-center justify-center lg:justify-start whitespace-nowrap transition-colors duration-500 ${
                 isDeveloper ? 'text-[#9A9A9A]' : 'text-[#0E0E0E]'
               }`}
             >
-              {isDeveloper ? 'I ship it in Spring Boot.' : typedRole}
+              {isDeveloper ? 'I ship it in Spring Boot.' : typedRole || '\u00A0'}
             </span>
           </h1>
 
