@@ -1,16 +1,8 @@
 import { Fragment, useEffect, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import {
-  ArrowRight,
-  ArrowUpRight,
-  ChevronLeft,
-  ChevronRight,
-  ExternalLink,
-} from 'lucide-react'
+import { motion, useReducedMotion } from 'framer-motion'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, Check, ExternalLink } from 'lucide-react'
 import { portfolioData } from '../data/portfolio'
 import { GitHubIcon } from './Icons'
-import MagneticButton from './MagneticButton'
-import SectionHeading from './SectionHeading'
 
 const MAX_VISIBLE_TAGS = 6
 
@@ -19,32 +11,19 @@ function FlowSteps({ steps, shouldReduceMotion }) {
     <div className="flex flex-wrap items-center gap-1.5">
       {steps.map((step, idx) => (
         <Fragment key={step}>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono text-[#111827] bg-[#FAF8F5] border border-[#1E3A8A]/20">
-            <span
-              className="w-1.5 h-1.5 rounded-full bg-[#EA580C]"
-              aria-hidden="true"
-            />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono text-[#E4E4E7] bg-white/[0.06] border border-white/[0.12]">
             {step}
           </span>
           {idx < steps.length - 1 && (
             <motion.span
               aria-hidden="true"
-              animate={
-                shouldReduceMotion
-                  ? undefined
-                  : { opacity: [0.45, 1, 0.45], x: [0, 2, 0] }
-              }
+              animate={shouldReduceMotion ? undefined : { opacity: [0.45, 1, 0.45] }}
               transition={
                 shouldReduceMotion
                   ? undefined
-                  : {
-                      duration: 1.8,
-                      repeat: Infinity,
-                      delay: idx * 0.25,
-                      ease: 'easeInOut',
-                    }
+                  : { duration: 1.6, repeat: Infinity, delay: idx * 0.2 }
               }
-              className="text-[#1E3A8A]"
+              className="text-[#A1A1AA]"
             >
               <ArrowRight className="w-3 h-3" />
             </motion.span>
@@ -55,378 +34,276 @@ function FlowSteps({ steps, shouldReduceMotion }) {
   )
 }
 
-function CenterShowcaseCard({ project, shouldReduceMotion, onSelectProject }) {
+function FolderProjectCard({ project, index, shouldReduceMotion, onSelectProject }) {
   const [pageIdx, setPageIdx] = useState(0)
   const previews = project.previews || []
   const currentPreview = previews[pageIdx] || previews[0]
   const visibleTags = project.techStack.slice(0, MAX_VISIBLE_TAGS)
   const hiddenCount = Math.max(0, project.techStack.length - MAX_VISIBLE_TAGS)
 
-  useEffect(() => {
-    setPageIdx(0)
-  }, [project.id])
-
   return (
-    <article
-      onClick={() => onSelectProject(project)}
-      className="group relative rounded-2xl bg-white border border-[#1E3A8A]/25 shadow-[0_24px_60px_-16px_rgba(17,24,39,0.18),0_0_32px_rgba(30,58,138,0.10)] overflow-hidden cursor-pointer"
+    <motion.div
+      id={`project-${project.id}`}
+      data-project-id={project.id}
+      initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.05 }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      className="scroll-mt-24"
     >
-      {/* Glossy / Shiny Screenshot Frame (ONLY on the front active dashboard) */}
-      {currentPreview && (
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="relative bg-[#070A12] border-b border-[#1E3A8A]/15"
-        >
-          {/* Top bar with page tabs */}
-          <div className="relative z-20 px-3.5 py-2.5 bg-[#0F172A] border-b border-white/[0.1] flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#EF4444]/85" />
-              <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]/85" />
-              <span className="w-2.5 h-2.5 rounded-full bg-[#10B981]/85" />
-            </div>
+      {/* Top-Left Folder Tab Notch */}
+      <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-t-2xl bg-[#18181B] text-[#D4D4D8] border border-b-0 border-white/[0.08] font-mono text-[11px]">
+        <span className="text-[#9A9A9A]">0{index + 1}</span>
+        <span>·</span>
+        <span>{project.shortTitle}</span>
+      </div>
 
-            <div className="flex items-center gap-1 overflow-x-auto">
-              {previews.map((item, idx) => {
-                const active = idx === pageIdx
-                return (
-                  <button
-                    key={item.src}
-                    type="button"
-                    onClick={() => setPageIdx(idx)}
-                    className={`px-2.5 py-0.5 rounded text-[11px] font-mono whitespace-nowrap transition-colors cursor-pointer ${
-                      active
-                        ? 'bg-gradient-to-r from-[#1E3A8A] to-[#EA580C] text-white'
-                        : 'text-[#CBD5E1] hover:text-white'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          {/* Shiny glossy dashboard viewport */}
+      {/* Main Dark Folder Card */}
+      <article
+        onClick={() => onSelectProject(project)}
+        className="group rounded-b-3xl rounded-tr-3xl bg-[#18181B] text-white border border-white/[0.08] shadow-[0_38px_75px_-34px_rgba(0,0,0,0.45)] overflow-hidden cursor-pointer transition-transform duration-300 hover:-translate-y-0.5"
+      >
+        {currentPreview && (
           <div
-            onClick={() => onSelectProject(project)}
-            className="relative aspect-[2/1] w-full overflow-hidden bg-[#070A12]"
+            onClick={(e) => e.stopPropagation()}
+            className="m-3 sm:m-4 rounded-2xl bg-[#0B0B0D] border border-white/[0.08] overflow-hidden"
           >
-            <AnimatePresence mode="wait">
-              <motion.img
-                key={currentPreview.src}
+            <div className="px-3.5 py-2 bg-[#111114] border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5" aria-hidden="true">
+                <span className="w-2.5 h-2.5 rounded-full bg-white/20" />
+                <span className="w-2.5 h-2.5 rounded-full bg-white/20" />
+                <span className="w-2.5 h-2.5 rounded-full bg-white/20" />
+              </div>
+
+              {previews.length > 1 && (
+                <div className="flex items-center gap-1 overflow-x-auto max-w-full">
+                  {previews.map((item, idx) => {
+                    const active = idx === pageIdx
+                    return (
+                      <button
+                        key={item.src}
+                        type="button"
+                        onClick={() => setPageIdx(idx)}
+                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono whitespace-nowrap transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-white text-[#0E0E0E] font-medium'
+                            : 'text-[#A1A1AA] hover:text-white'
+                        }`}
+                      >
+                        {item.label}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+
+            <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#09090B]">
+              <img
                 src={currentPreview.src}
-                alt={`${project.title} ${currentPreview.label}`}
-                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.28, ease: 'easeOut' }}
-                className="w-full h-full object-contain select-none"
+                alt={`${project.title} — ${currentPreview.label}`}
+                loading="lazy"
+                className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]"
               />
-            </AnimatePresence>
-
-            {/* Glossy diagonal glass reflection */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[linear-gradient(125deg,rgba(255,255,255,0.20)_0%,rgba(255,255,255,0.06)_24%,transparent_52%)]"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/55 to-transparent"
-            />
-            {!shouldReduceMotion && (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-white/15 to-transparent skew-x-[-20deg] translate-x-[-100%] group-hover:translate-x-[360%] transition-transform duration-1000 ease-out"
-              />
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Details body */}
-      <div className="p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <span
-            className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono font-medium whitespace-nowrap border ${
-              project.isLive
-                ? 'bg-[#059669]/10 text-[#047857] border-[#059669]/30'
-                : project.githubUrl
-                  ? 'bg-[#1E3A8A]/10 text-[#1E3A8A] border-[#1E3A8A]/25'
-                  : 'bg-[#EA580C]/10 text-[#C2410C] border-[#EA580C]/25'
-            }`}
-          >
-            {project.isLive && (
-              <span
-                className="w-1.5 h-1.5 shrink-0 rounded-full bg-[#10B981]"
-                aria-hidden="true"
-              />
-            )}
-            {project.statusBadge}
-          </span>
-
-          {project.featured && (
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono uppercase tracking-wider text-[#EA580C] bg-[#EA580C]/10 border border-[#EA580C]/25">
-              Featured
-            </span>
-          )}
-        </div>
-
-        <h3 className="font-display font-semibold text-xl text-[#111827] leading-snug">
-          {project.title}
-        </h3>
-
-        <p className="mt-2 text-sm leading-relaxed text-[#4B5563] line-clamp-3">
-          {project.summary}
-        </p>
-
-        {project.flow && (
-          <div className="mt-4">
-            <FlowSteps steps={project.flow} shouldReduceMotion={shouldReduceMotion} />
+            </div>
           </div>
         )}
 
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          {visibleTags.map((tech) => (
-            <span
-              key={tech}
-              className="px-2 py-0.5 rounded text-[11px] font-mono text-[#374151] bg-[#FAF8F5] border border-[#1E3A8A]/12"
-            >
-              {tech}
-            </span>
-          ))}
-          {hiddenCount > 0 && (
-            <span className="px-2 py-0.5 rounded text-[11px] font-mono font-medium text-[#1E3A8A] bg-[#1E3A8A]/10 border border-[#1E3A8A]/20">
-              +{hiddenCount} more
-            </span>
+        <div className="px-5 sm:px-7 pb-6 pt-2">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#A1A1AA]">
+            <span>{project.statusBadge}</span>
+            {project.featured && (
+              <>
+                <span>·</span>
+                <span className="text-[#3DDC84]">Featured</span>
+              </>
+            )}
+          </div>
+
+          <h3 className="mt-1.5 font-display font-semibold text-2xl sm:text-[1.65rem] text-white tracking-tight">
+            {project.title}
+          </h3>
+
+          <p className="mt-2 text-sm leading-relaxed text-[#D4D4D8]">
+            {project.summary}
+          </p>
+
+          {project.flow?.length > 0 && (
+            <div className="mt-4">
+              <FlowSteps steps={project.flow} shouldReduceMotion={shouldReduceMotion} />
+            </div>
           )}
-        </div>
 
-        <div className="mt-5 pt-4 border-t border-[#1E3A8A]/10 flex flex-wrap items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation()
-              onSelectProject(project)
-            }}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E3A8A] hover:text-[#EA580C] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A8A] rounded"
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            {visibleTags.map((tag) => (
+              <span
+                key={tag}
+                className="px-2.5 py-0.5 rounded-full text-[11px] font-mono text-[#E4E4E7] bg-white/[0.06] border border-white/[0.1]"
+              >
+                {tag}
+              </span>
+            ))}
+            {hiddenCount > 0 && (
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono text-white bg-white/[0.12]">
+                +{hiddenCount} more
+              </span>
+            )}
+          </div>
+
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="mt-6 pt-4 border-t border-white/[0.1] flex flex-wrap items-center justify-between gap-2.5"
           >
-            <span>Open Details</span>
-            <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-          </button>
+            <button
+              type="button"
+              onClick={() => onSelectProject(project)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium text-[#0E0E0E] bg-white hover:bg-[#F4F4F5] transition-colors cursor-pointer"
+            >
+              <span>Open Details</span>
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
 
-          <div className="flex items-center gap-2">
-            {project.githubUrl && (
-              <MagneticButton>
+            <div className="flex flex-wrap items-center gap-2">
+              {project.githubUrl && (
                 <a
                   href={project.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#111827] bg-[#FAF8F5] border border-[#1E3A8A]/20 hover:border-[#1E3A8A]/50 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium text-white bg-white/[0.08] border border-white/[0.14] hover:bg-white/[0.15] transition-colors"
                 >
                   <GitHubIcon className="w-3.5 h-3.5" />
                   <span>GitHub</span>
                 </a>
-              </MagneticButton>
-            )}
+              )}
 
-            {project.liveUrl && (
-              <MagneticButton>
+              {project.liveUrl && (
                 <a
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-[#1E3A8A] to-[#EA580C] hover:brightness-110 transition-all"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium text-white bg-[#2F55FF] hover:bg-[#1D4ED8] transition-colors"
                 >
                   <span>Live Demo</span>
                   <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                 </a>
-              </MagneticButton>
-            )}
+              )}
+            </div>
           </div>
         </div>
-      </div>
-    </article>
-  )
-}
-
-function SidePreviewCard({ project, onFocus }) {
-  const homeImg = project.previews?.[0]
-  return (
-    <button
-      type="button"
-      onClick={onFocus}
-      aria-label={`Focus ${project.title}`}
-      className="w-full text-left rounded-2xl bg-white/95 border border-[#1E3A8A]/15 hover:border-[#EA580C]/45 overflow-hidden shadow-lg shadow-[#111827]/10 transition-colors cursor-pointer"
-    >
-      {homeImg && (
-        <div className="aspect-[2/1] w-full overflow-hidden bg-[#070A12] border-b border-[#1E3A8A]/10">
-          <img
-            src={homeImg.src}
-            alt={project.title}
-            className="w-full h-full object-contain brightness-95"
-          />
-        </div>
-      )}
-      <div className="p-4 flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h3 className="font-display font-semibold text-sm text-[#111827] truncate">
-            {project.shortTitle || project.title}
-          </h3>
-          <p className="text-xs font-mono text-[#4B5563] mt-0.5 truncate">
-            {project.statusBadge}
-          </p>
-        </div>
-        <span className="shrink-0 text-xs font-mono font-semibold text-[#1E3A8A]">
-          Focus →
-        </span>
-      </div>
-    </button>
+      </article>
+    </motion.div>
   )
 }
 
 export default function Projects({ onSelectProject }) {
   const shouldReduceMotion = useReducedMotion()
-  const [activeIndex, setActiveIndex] = useState(0)
   const projects = portfolioData.projects
-  const total = projects.length
+  const [activeId, setActiveId] = useState(projects[0]?.id || 'pricematrix')
 
-  const goPrev = () => setActiveIndex((i) => (i - 1 + total) % total)
-  const goNext = () => setActiveIndex((i) => (i + 1) % total)
+  useEffect(() => {
+    const updateActive = () => {
+      const mid = window.innerHeight * 0.45
+      for (const proj of projects) {
+        const el = document.getElementById(`project-${proj.id}`)
+        if (!el) continue
+        const r = el.getBoundingClientRect()
+        if (r.top <= mid && r.bottom >= mid * 0.4) {
+          setActiveId(proj.id)
+          break
+        }
+      }
+    }
+    window.addEventListener('scroll', updateActive, { passive: true })
+    return () => window.removeEventListener('scroll', updateActive)
+  }, [projects])
 
-  const getRelativeOffset = (idx) => {
-    const diff = (idx - activeIndex + total) % total
-    if (diff === 0) return 0
-    if (diff === 1) return 1
-    if (diff === total - 1) return -1
-    return 2
+  const handleJump = (projectId) => {
+    setActiveId(projectId)
+    const target = document.getElementById(`project-${projectId}`)
+    if (target) {
+      target.scrollIntoView({
+        behavior: shouldReduceMotion ? 'auto' : 'smooth',
+        block: 'start',
+      })
+    }
   }
 
   return (
-    <section id="projects" className="py-16 sm:py-20 overflow-x-clip">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeading
-          eyebrow="Selected Work"
-          title="Projects"
-          subtitle="Click a side project to bring it into focus, or click the active card to open full details."
-        />
+    <section
+      id="projects"
+      className="py-20 sm:py-28 bg-[#FFFFFF] text-[#0E0E0E] border-t border-[#E3E1DB]"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        {/* Right Sticky Heading + Interactive Project Selector */}
+        <div className="lg:col-span-5 lg:order-2 lg:sticky lg:top-28 lg:text-right">
+          <h2 className="font-display font-semibold text-4xl sm:text-5xl tracking-tight text-[#0E0E0E]">
+            Selected work
+          </h2>
+          <p className="mt-2.5 text-sm sm:text-base text-[#6B6B6B]">
+            Three full-stack builds, from architecture to live deployment.
+          </p>
+          <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#9A9A9A]">
+            SCROLL · OR TAP A PROJECT
+          </p>
 
-        {/* Project selector pills */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-3 relative z-40">
-          <div className="flex flex-wrap items-center gap-2">
-            {projects.map((proj, idx) => {
-              const isActive = idx === activeIndex
+          <div
+            aria-label="Project list"
+            className="mt-7 flex flex-col lg:items-end gap-2.5"
+          >
+            {projects.map((proj, index) => {
+              const active = proj.id === activeId
+              const activeIndex = projects.findIndex((p) => p.id === activeId)
+              const completed = index < activeIndex
               return (
-                <button
+                <div
                   key={proj.id}
-                  type="button"
-                  onClick={() => setActiveIndex(idx)}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-mono font-medium transition-all cursor-pointer ${
-                    isActive
-                      ? 'bg-gradient-to-r from-[#1E3A8A] to-[#EA580C] text-white shadow-md shadow-[#1E3A8A]/20'
-                      : 'bg-white text-[#4B5563] border border-[#1E3A8A]/15 hover:text-[#111827]'
+                  onClick={() => handleJump(proj.id)}
+                  className={`inline-flex items-center justify-between lg:justify-end gap-3 px-4 py-2.5 rounded-full border transition-all cursor-pointer ${
+                    active
+                      ? 'bg-[#0E0E0E] text-white border-[#0E0E0E] shadow-[0_16px_32px_-16px_rgba(0,0,0,0.5)]'
+                      : 'bg-white text-[#555555] border-[#E3E1DB] hover:border-[#0E0E0E] hover:text-[#0E0E0E]'
                   }`}
                 >
-                  0{idx + 1} · {proj.shortTitle || proj.title}
-                </button>
+                  <span className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium">
+                    {active ? (
+                      <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                    ) : completed ? (
+                      <Check className="w-3.5 h-3.5 text-[#0E0E0E]" aria-hidden="true" />
+                    ) : (
+                      <Bookmark className="w-3.5 h-3.5 text-[#9A9A9A]" aria-hidden="true" />
+                    )}
+                    <span>{proj.shortTitle}</span>
+                  </span>
+
+                  {active && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        onSelectProject(proj)
+                      }}
+                      className="px-2.5 py-0.5 rounded-full bg-white text-[#0E0E0E] font-mono text-[10px] font-semibold hover:bg-[#E5E5E5] cursor-pointer"
+                    >
+                      Read details
+                    </button>
+                  )}
+                </div>
               )
             })}
           </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={goPrev}
-              aria-label="Previous project"
-              className="p-2 rounded-lg bg-white border border-[#1E3A8A]/15 text-[#374151] hover:text-[#1E3A8A] hover:border-[#1E3A8A]/45 transition-colors cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={goNext}
-              aria-label="Next project"
-              className="p-2 rounded-lg bg-white border border-[#1E3A8A]/15 text-[#374151] hover:text-[#1E3A8A] hover:border-[#1E3A8A]/45 transition-colors cursor-pointer"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
         </div>
 
-        {/* DESKTOP (lg+): 3D Panoramic Coverflow Carousel */}
-        <div
-          className="hidden lg:flex relative items-center justify-center py-2"
-          style={{ perspective: '1400px' }}
-        >
-          {projects.map((project, idx) => {
-            const rel = getRelativeOffset(idx)
-            const isCenter = rel === 0
-            const isHiddenBack = rel === 2
-
-            return (
-              <motion.div
-                key={project.id}
-                animate={
-                  isHiddenBack
-                    ? {
-                        x: 0,
-                        scale: 0.72,
-                        rotateY: 0,
-                        opacity: 0,
-                        zIndex: 0,
-                      }
-                    : shouldReduceMotion
-                      ? {
-                          x: rel * 380,
-                          scale: isCenter ? 1 : 0.84,
-                          opacity: isCenter ? 1 : 0.62,
-                          zIndex: isCenter ? 30 : 10,
-                        }
-                      : {
-                          x: rel * 380,
-                          scale: isCenter ? 1 : 0.84,
-                          rotateY: rel * -20,
-                          opacity: isCenter ? 1 : 0.68,
-                          zIndex: isCenter ? 30 : 10,
-                        }
-                }
-                transition={{ type: 'spring', stiffness: 260, damping: 28 }}
-                style={{
-                  transformStyle: 'preserve-3d',
-                  pointerEvents: isHiddenBack ? 'none' : 'auto',
-                }}
-                aria-hidden={isHiddenBack}
-                className={
-                  isCenter
-                    ? 'relative w-[640px] xl:w-[680px]'
-                    : 'absolute w-[350px] xl:w-[380px]'
-                }
-              >
-                {isCenter ? (
-                  <CenterShowcaseCard
-                    project={project}
-                    shouldReduceMotion={shouldReduceMotion}
-                    onSelectProject={onSelectProject}
-                  />
-                ) : (
-                  <SidePreviewCard
-                    project={project}
-                    onFocus={() => setActiveIndex(idx)}
-                  />
-                )}
-              </motion.div>
-            )
-          })}
-        </div>
-
-        {/* MOBILE / TABLET (< lg): Clean non-3D active showcase card */}
-        <div className="lg:hidden">
-          <CenterShowcaseCard
-            project={projects[activeIndex]}
-            shouldReduceMotion={shouldReduceMotion}
-            onSelectProject={onSelectProject}
-          />
+        {/* Left Folder-Tabbed Dark Project Cards */}
+        <div className="lg:col-span-7 lg:order-1 space-y-12">
+          {projects.map((project, index) => (
+            <FolderProjectCard
+              key={project.id}
+              project={project}
+              index={index}
+              shouldReduceMotion={shouldReduceMotion}
+              onSelectProject={onSelectProject}
+            />
+          ))}
         </div>
       </div>
     </section>

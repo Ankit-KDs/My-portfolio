@@ -3,7 +3,6 @@ import { MotionConfig } from 'framer-motion'
 import ScrollProgress from './components/ScrollProgress'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
-import Stats from './components/Stats'
 import About from './components/About'
 import Projects from './components/Projects'
 import ProjectModal from './components/ProjectModal'
@@ -17,15 +16,14 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#FAF8F5] text-[#111827] flex flex-col">
+      <div className="relative min-h-screen bg-[#FFFFFF] text-[#0E0E0E] flex flex-col">
         <ScrollProgress />
         <Navbar />
 
-        <main className="flex-1">
+        <main className="relative z-10 flex-1">
           <Hero />
-          <Stats />
-          <About />
           <Projects onSelectProject={setSelectedProject} />
+          <About />
           <Skills />
           <Achievements />
           <Contact />

@@ -4,46 +4,77 @@ import { portfolioData } from '../data/portfolio'
 import GlowCard from './GlowCard'
 import SectionHeading from './SectionHeading'
 
-function MarqueeRow({ items, direction = 'left', duration = 28, shouldReduceMotion }) {
-  if (shouldReduceMotion) {
-    return (
-      <div className="flex flex-wrap gap-2 justify-center">
-        {items.map((item) => (
-          <span
-            key={item}
-            className="px-3.5 py-1.5 rounded-lg text-xs font-mono text-[#1F2937] bg-white border border-[#1E3A8A]/15"
-          >
-            {item}
-          </span>
-        ))}
-      </div>
-    )
-  }
-
-  const animateX = direction === 'left' ? ['0%', '-50%'] : ['-50%', '0%']
-
+function RadialToolkitDial({ totalTools, activeLabel, isFiltered, shouldReduceMotion }) {
+  const spokes = 16
   return (
-    <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
-      <motion.div
-        animate={{ x: animateX }}
-        transition={{ duration, repeat: Infinity, ease: 'linear' }}
-        className="flex w-max gap-3 will-change-transform"
-      >
-        {[...items, ...items].map((item, idx) => (
-          <span
-            key={`${item}-${idx}`}
-            className="shrink-0 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-mono text-[#1F2937] bg-white/95 border border-[#1E3A8A]/15 shadow-xs whitespace-nowrap"
-          >
-            <span
-              className={`w-1.5 h-1.5 rounded-full ${
-                direction === 'left' ? 'bg-[#1E3A8A]' : 'bg-[#EA580C]'
-              }`}
-              aria-hidden="true"
+    <div className="relative w-64 h-64 sm:w-72 sm:h-72 mx-auto flex items-center justify-center select-none">
+      <svg aria-hidden="true" viewBox="0 0 280 280" className="w-full h-full">
+        {Array.from({ length: 60 }, (_, idx) => {
+          const angle = (idx * 6 * Math.PI) / 180
+          const r1 = 104
+          const r2 = idx % 5 === 0 ? 112 : 108
+          const x1 = 140 + r1 * Math.cos(angle)
+          const y1 = 140 + r1 * Math.sin(angle)
+          const x2 = 140 + r2 * Math.cos(angle)
+          const y2 = 140 + r2 * Math.sin(angle)
+          return (
+            <line
+              key={`tick-${idx}`}
+              x1={x1}
+              y1={y1}
+              x2={x2}
+              y2={y2}
+              stroke={isFiltered ? '#2F55FF' : '#D4D4D8'}
+              strokeOpacity={isFiltered ? '0.45' : '1'}
+              strokeWidth={idx % 5 === 0 ? '1.3' : '0.8'}
             />
-            {item}
-          </span>
-        ))}
-      </motion.div>
+          )
+        })}
+
+        <motion.g
+          animate={shouldReduceMotion ? undefined : { rotate: 360 }}
+          transition={
+            shouldReduceMotion
+              ? undefined
+              : { duration: isFiltered ? 28 : 60, repeat: Infinity, ease: 'linear' }
+          }
+          style={{ transformOrigin: '140px 140px' }}
+        >
+          {Array.from({ length: spokes }, (_, idx) => {
+            const angle = ((idx * 360) / spokes * Math.PI) / 180
+            const rInner = 82
+            const rOuter = idx % 2 === 0 ? 126 : 120
+            const x1 = 140 + rInner * Math.cos(angle)
+            const y1 = 140 + rInner * Math.sin(angle)
+            const x2 = 140 + rOuter * Math.cos(angle)
+            const y2 = 140 + rOuter * Math.sin(angle)
+            const accent = isFiltered && idx % 2 === 0
+            return (
+              <g key={`spoke-${idx}`}>
+                <line
+                  x1={x1}
+                  y1={y1}
+                  x2={x2}
+                  y2={y2}
+                  stroke={accent ? '#2F55FF' : '#0E0E0E'}
+                  strokeOpacity={accent ? '0.65' : '0.28'}
+                  strokeWidth="1.2"
+                />
+                <circle cx={x2} cy={y2} r="4.5" fill={accent ? '#2F55FF' : '#0E0E0E'} />
+              </g>
+            )
+          })}
+        </motion.g>
+      </svg>
+
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
+        <span className="font-display font-semibold text-2xl sm:text-[1.7rem] tracking-tight leading-tight text-[#0E0E0E]">
+          {totalTools} tools.
+        </span>
+        <span className="mt-0.5 text-xs sm:text-sm font-medium text-[#6B6B6B]">
+          {activeLabel}
+        </span>
+      </div>
     </div>
   )
 }
@@ -51,11 +82,6 @@ function MarqueeRow({ items, direction = 'left', duration = 28, shouldReduceMoti
 export default function Skills() {
   const shouldReduceMotion = useReducedMotion()
   const [activeTab, setActiveTab] = useState('all')
-
-  const allSkills = portfolioData.skills.flatMap((group) => group.items)
-  const mid = Math.ceil(allSkills.length / 2)
-  const rowOne = allSkills.slice(0, mid)
-  const rowTwo = allSkills.slice(mid)
 
   const tabs = [
     { id: 'all', label: 'All' },
@@ -70,107 +96,135 @@ export default function Skills() {
       ? portfolioData.skills
       : portfolioData.skills.filter((group) => group.id === activeTab)
 
-  return (
-    <section id="skills" className="py-16 sm:py-20">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeading eyebrow="Tech Stack" title="Technical Skills" />
+  const totalVisibleTools = visibleGroups.reduce(
+    (sum, group) => sum + group.items.length,
+    0
+  )
 
-        {/* Two opposite-direction marquee rows */}
-        <div aria-label="Technology marquee" className="mb-9 space-y-3">
-          <MarqueeRow
-            items={rowOne}
-            direction="left"
-            duration={30}
-            shouldReduceMotion={shouldReduceMotion}
-          />
-          <MarqueeRow
-            items={rowTwo}
-            direction="right"
-            duration={34}
-            shouldReduceMotion={shouldReduceMotion}
-          />
+  const leftGroups = visibleGroups.slice(0, Math.ceil(visibleGroups.length / 2))
+  const rightGroups = visibleGroups.slice(Math.ceil(visibleGroups.length / 2))
+
+  const renderGroupCard = (group, index) => {
+    const groupNumber =
+      portfolioData.skills.findIndex((g) => g.id === group.id) + 1
+    return (
+      <GlowCard
+        key={group.id}
+        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.05 }}
+        transition={{ duration: 0.35, delay: index * 0.04 }}
+        hoverLift={-2}
+        className="rounded-2xl p-5"
+      >
+        <div className="flex items-center justify-between gap-2 mb-3.5 pb-2.5 border-b border-[#EFEFEF]">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="font-mono text-[11px] font-medium text-[#9A9A9A] shrink-0">
+              0{groupNumber}
+            </span>
+            <h3 className="font-display font-semibold text-base text-[#0E0E0E] truncate">
+              {group.category}
+            </h3>
+          </div>
+
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#F6F5F1] border border-[#E3E1DB] text-[11px] font-mono font-semibold text-[#0E0E0E] shrink-0">
+            {group.items.length}
+          </span>
         </div>
 
-        {/* Interactive category filter tabs with visible sliding pill */}
-        <div
-          role="tablist"
-          aria-label="Filter technical skills by category"
-          className="mb-8 inline-flex flex-wrap gap-2 p-1.5 rounded-xl bg-white border border-[#1E3A8A]/12 shadow-sm"
-        >
-          {tabs.map((tab) => {
-            const isActive = activeTab === tab.id
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setActiveTab(tab.id)}
-                className={`relative isolate px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A8A] ${
-                  isActive
-                    ? 'text-white'
-                    : 'text-[#4B5563] hover:text-[#111827]'
-                }`}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId={shouldReduceMotion ? undefined : 'activeSkillTab'}
-                    transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                    className="absolute inset-0 z-0 rounded-lg bg-gradient-to-r from-[#1E3A8A] to-[#EA580C] shadow-md shadow-[#1E3A8A]/20"
-                  />
-                )}
-                <span className="relative z-10">{tab.label}</span>
-              </button>
-            )
-          })}
-        </div>
-
-        {/* Bento card grid: 3 top (col-span-2) + 2 bottom (col-span-3) on desktop */}
-        <div
-          className={`grid gap-5 ${
-            activeTab === 'all'
-              ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-6'
-              : 'grid-cols-1 max-w-2xl'
-          }`}
-        >
-          {visibleGroups.map((group, index) => (
-            <GlowCard
-              key={group.id}
-              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.35, delay: index * 0.04, ease: 'easeOut' }}
-              hoverLift={-3}
-              className={`rounded-2xl p-6 transition-colors duration-300 hover:border-[#1E3A8A]/35 ${
-                activeTab === 'all'
-                  ? index < 3
-                    ? 'lg:col-span-2'
-                    : 'lg:col-span-3'
-                  : ''
-              }`}
+        <div className="flex flex-wrap gap-1.5">
+          {group.items.map((skill) => (
+            <span
+              key={skill}
+              className="px-2.5 py-1 rounded-full text-xs font-mono text-[#0E0E0E] bg-[#F6F5F1] border border-[#E3E1DB] hover:border-[#0E0E0E] transition-colors"
             >
-              <div className="flex items-center justify-between gap-2 mb-4">
-                <h3 className="font-display font-semibold text-base sm:text-lg text-[#111827]">
-                  {group.category}
-                </h3>
-                <span className="text-xs font-mono text-[#EA580C] font-semibold">
-                  {group.items.length}
-                </span>
-              </div>
-
-              <div className="flex flex-wrap gap-2">
-                {group.items.map((skill) => (
-                  <span
-                    key={skill}
-                    className="px-2.5 py-1 rounded-md text-xs font-mono text-[#1F2937] bg-[#FAF8F5] border border-[#1E3A8A]/12 hover:border-[#EA580C]/45 transition-colors"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </GlowCard>
+              {skill}
+            </span>
           ))}
         </div>
+      </GlowCard>
+    )
+  }
+
+  return (
+    <section
+      id="skills"
+      className="py-20 sm:py-28 bg-[#FFFFFF] text-[#0E0E0E] border-t border-[#E3E1DB]"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
+        <SectionHeading
+          mutedTitle="My toolkit —"
+          title="the stack I build and ship with."
+          align="center"
+        />
+
+        <div className="flex justify-center mb-10 sm:mb-12">
+          <div
+            role="tablist"
+            aria-label="Filter technical skills by category"
+            className="inline-flex flex-wrap justify-center gap-1 p-1.5 rounded-full bg-[#F6F5F1] border border-[#E3E1DB]"
+          >
+            {tabs.map((tab) => {
+              const isActive = activeTab === tab.id
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative isolate px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E0E0E] ${
+                    isActive ? 'text-white' : 'text-[#6B6B6B] hover:text-[#0E0E0E]'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId={shouldReduceMotion ? undefined : 'activeSkillTab'}
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 z-0 rounded-full bg-[#0E0E0E]"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        {activeTab === 'all' ? (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-4 space-y-4">
+              {leftGroups.map((group, idx) => renderGroupCard(group, idx))}
+            </div>
+
+            <div className="lg:col-span-4 py-4">
+              <RadialToolkitDial
+                totalTools={totalVisibleTools}
+                activeLabel="Production stack."
+                isFiltered={false}
+                shouldReduceMotion={shouldReduceMotion}
+              />
+            </div>
+
+            <div className="lg:col-span-4 space-y-4">
+              {rightGroups.map((group, idx) => renderGroupCard(group, idx + leftGroups.length))}
+            </div>
+          </div>
+        ) : (
+          <div className="max-w-3xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+            <div className="md:col-span-5">
+              <RadialToolkitDial
+                totalTools={totalVisibleTools}
+                activeLabel={visibleGroups[0]?.category || 'Category'}
+                isFiltered={true}
+                shouldReduceMotion={shouldReduceMotion}
+              />
+            </div>
+            <div className="md:col-span-7">
+              {visibleGroups.map((group, idx) => renderGroupCard(group, idx))}
+            </div>
+          </div>
+        )}
       </div>
     </section>
   )

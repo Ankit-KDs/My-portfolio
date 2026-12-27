@@ -81,7 +81,7 @@ export const portfolioData = {
       githubUrl: 'https://github.com/Ankit-KDs/PriceMatrix',
       flow: ['Quote rules', '15% margin cap', 'Row lock', 'Checkout'],
       previews: [
-        { src: '/projects/PriceMatrix.png', label: 'Dashboard' },
+        { src: '/projects/pricematrix.png', label: 'Showcase' },
       ],
       techStack: [
         'Java 17+',
@@ -112,9 +112,7 @@ export const portfolioData = {
       githubUrl: 'https://github.com/Ankit-KDs/BloodRed404',
       flow: ['Request', 'Nearby donors', 'Alerts'],
       previews: [
-        { src: '/projects/red4041.png', label: 'Home' },
-        { src: '/projects/red4042.png', label: 'Donor Dashboard' },
-        { src: '/projects/red4043.png', label: 'Hospital Dashboard' },
+        { src: '/projects/red404.png', label: 'Showcase' },
       ],
       techStack: [
         'Java',
@@ -147,9 +145,7 @@ export const portfolioData = {
       githubUrl: 'https://github.com/Ankit-KDs/SmartCity-Complaint-Management-System',
       flow: ['Submit complaint', 'Track', 'Manage'],
       previews: [
-        { src: '/projects/smart1.png', label: 'Home' },
-        { src: '/projects/smart2.png', label: 'Dashboard' },
-        { src: '/projects/smart3.png', label: 'Register Complaint' },
+        { src: '/projects/smartcity.png', label: 'Showcase' },
       ],
       techStack: [
         'Java Servlets',

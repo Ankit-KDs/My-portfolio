@@ -1,64 +1,125 @@
-import { ArrowUp, Mail } from 'lucide-react'
+import { ArrowUp } from 'lucide-react'
 import { portfolioData } from '../data/portfolio'
-import { GitHubIcon, LeetCodeIcon, LinkedInIcon } from './Icons'
 
 export default function Footer() {
-  const { footer, socialLinks } = portfolioData
+  const { contact, footer, hero, projects, resumeUrl, socialLinks } = portfolioData
 
   return (
-    <footer className="bg-white/70 border-t border-[#1E3A8A]/12 py-10">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center gap-5">
-        <a
-          href="#hero"
-          className="inline-flex items-center gap-2 text-xs font-display font-bold uppercase tracking-[0.2em] text-[#4B5563] hover:text-[#1E3A8A] transition-colors"
-        >
-          <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Back to Top</span>
-        </a>
+    <footer className="relative z-10 bg-[#0E0E0E] text-white pt-16 pb-10 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-14">
+          <div className="lg:col-span-5">
+            <a
+              href={socialLinks.mailto}
+              className="font-display font-medium text-2xl sm:text-[1.75rem] tracking-tight text-white hover:text-[#D4D4D8] transition-colors break-all"
+            >
+              {contact.email}
+            </a>
+            <p className="mt-2 text-xs sm:text-sm text-[#9A9A9A]">
+              {hero.location}
+            </p>
+          </div>
 
-        <div className="flex items-center gap-3">
-          <a
-            href={socialLinks.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub"
-            className="p-2.5 rounded-lg bg-[#FAF8F5] border border-[#1E3A8A]/15 text-[#4B5563] hover:text-[#1E3A8A] hover:border-[#1E3A8A]/40 transition-colors"
-          >
-            <GitHubIcon className="w-4 h-4" />
-          </a>
+          <div className="lg:col-span-2">
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#6B6B6B] mb-3">
+              WORK
+            </p>
+            <ul className="space-y-2 text-xs sm:text-sm text-[#D4D4D8]">
+              {projects.map((proj) => (
+                <li key={proj.id}>
+                  <a
+                    href={`#project-${proj.id}`}
+                    className="hover:text-white transition-colors"
+                  >
+                    {proj.shortTitle}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-          <a
-            href={socialLinks.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="LinkedIn"
-            className="p-2.5 rounded-lg bg-[#FAF8F5] border border-[#1E3A8A]/15 text-[#4B5563] hover:text-[#1E3A8A] hover:border-[#1E3A8A]/40 transition-colors"
-          >
-            <LinkedInIcon className="w-4 h-4" />
-          </a>
+          <div className="lg:col-span-3">
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#6B6B6B] mb-3">
+              ELSEWHERE
+            </p>
+            <ul className="space-y-2 text-xs sm:text-sm text-[#D4D4D8]">
+              <li>
+                <a
+                  href={socialLinks.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white transition-colors"
+                >
+                  LinkedIn
+                </a>
+              </li>
+              <li>
+                <a
+                  href={socialLinks.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white transition-colors"
+                >
+                  GitHub
+                </a>
+              </li>
+              <li>
+                <a
+                  href={socialLinks.leetcode}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white transition-colors"
+                >
+                  LeetCode
+                </a>
+              </li>
+            </ul>
+          </div>
 
-          <a
-            href={socialLinks.leetcode}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="LeetCode"
-            className="p-2.5 rounded-lg bg-[#FAF8F5] border border-[#1E3A8A]/15 text-[#4B5563] hover:text-[#EA580C] hover:border-[#EA580C]/40 transition-colors"
-          >
-            <LeetCodeIcon className="w-4 h-4" />
-          </a>
-
-          <a
-            href={socialLinks.mailto}
-            aria-label="Email"
-            className="p-2.5 rounded-lg bg-[#FAF8F5] border border-[#1E3A8A]/15 text-[#4B5563] hover:text-[#1E3A8A] hover:border-[#1E3A8A]/40 transition-colors"
-          >
-            <Mail className="w-4 h-4" aria-hidden="true" />
-          </a>
+          <div className="lg:col-span-2">
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#6B6B6B] mb-3">
+              CONTACT
+            </p>
+            <ul className="space-y-2 text-xs sm:text-sm text-[#D4D4D8]">
+              <li>
+                <a href={socialLinks.mailto} className="hover:text-white transition-colors">
+                  Email
+                </a>
+              </li>
+              <li>
+                <a
+                  href={resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white transition-colors"
+                >
+                  Resume (PDF)
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#hero"
+                  className="inline-flex items-center gap-1 hover:text-white transition-colors"
+                >
+                  <span>Back to top</span>
+                  <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
 
-        <p className="text-xs sm:text-sm text-[#4B5563] text-center">
-          {footer.text}
-        </p>
+        <div
+          aria-hidden="true"
+          className="pt-4 pb-6 border-b border-white/[0.12] font-display font-bold uppercase tracking-[-0.04em] text-[clamp(2.5rem,12.8vw,11.5rem)] leading-[0.86] text-white text-center select-none whitespace-nowrap"
+        >
+          ANKIT KUMAR
+        </div>
+
+        <div className="pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#6B6B6B]">
+          <span>Java Backend &amp; Full-Stack Engineer</span>
+          <span>{footer.text}</span>
+        </div>
       </div>
     </footer>
   )

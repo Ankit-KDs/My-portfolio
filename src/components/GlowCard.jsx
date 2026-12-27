@@ -36,7 +36,7 @@ export default function GlowCard({
       onClick={onClick}
       onMouseMove={handleMouseMove}
       onMouseLeave={() => setPointer((prev) => ({ ...prev, active: false }))}
-      className={`glass-card relative overflow-hidden ${className}`}
+      className={`studio-card relative overflow-hidden ${className}`}
     >
       {!shouldReduceMotion && (
         <div
@@ -44,7 +44,7 @@ export default function GlowCard({
           className="pointer-events-none absolute inset-0 transition-opacity duration-300"
           style={{
             opacity: pointer.active ? 1 : 0,
-            background: `radial-gradient(280px circle at ${pointer.x}px ${pointer.y}px, rgba(30, 58, 138, 0.08), rgba(234, 88, 12, 0.06) 45%, transparent 72%)`,
+            background: `radial-gradient(280px circle at ${pointer.x}px ${pointer.y}px, rgba(47, 85, 255, 0.05), rgba(14, 14, 14, 0.03) 50%, transparent 72%)`,
           }}
         />
       )}

@@ -5,26 +5,25 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-bg-main: #FAF8F5;
-  --color-bg-card: #FFFFFF;
-  --color-accent-navy: #1E3A8A;
-  --color-accent-amber: #EA580C;
-  --color-status-live: #059669;
-  --color-text-primary: #111827;
-  --color-text-muted: #4B5563;
+  --color-studio-bg: #F6F5F1;
+  --color-studio-white: #FFFFFF;
+  --color-studio-ink: #0E0E0E;
+  --color-studio-muted: #6B6B6B;
+  --color-studio-line: #E3E1DB;
+  --color-studio-blue: #2F55FF;
 }
 
 @layer base {
   html {
-    background-color: #FAF8F5;
-    color: #111827;
+    background-color: #FFFFFF;
+    color: #0E0E0E;
     font-family: var(--font-sans);
     scroll-padding-top: 5.5rem;
   }
 
   body {
-    background-color: #FAF8F5;
-    color: #111827;
+    background-color: #FFFFFF;
+    color: #0E0E0E;
     overflow-x: clip;
   }
 
@@ -33,17 +32,16 @@
   }
 }
 
-.glass-card {
-  background-color: rgba(255, 255, 255, 0.90);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(30, 58, 138, 0.12);
-  box-shadow: 0 10px 30px -14px rgba(17, 24, 39, 0.08);
+.studio-card {
+  background: #FFFFFF;
+  border: 1px solid #E3E1DB;
+  box-shadow: 0 18px 45px -24px rgba(14, 14, 14, 0.14);
 }
 
-.dot-grid-bg {
-  background-image: radial-gradient(rgba(17, 24, 39, 0.10) 1px, transparent 1px);
-  background-size: 24px 24px;
+.glass-card {
+  background: #FFFFFF;
+  border: 1px solid #E3E1DB;
+  box-shadow: 0 20px 50px -24px rgba(14, 14, 14, 0.14);
 }
 
 @media (prefers-reduced-motion: reduce) {
