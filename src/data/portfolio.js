@@ -94,6 +94,8 @@ export const portfolioData = {
       ],
       summary:
         'A Spring Boot B2B pricing and checkout engine built for deterministic multi-rule quoting, strict financial precision, and safe high-concurrency promo redemptions.',
+      shortSummary:
+        'B2B pricing engine for deterministic quoting & concurrency.',
       highlights: [
         'Built a stacked rule engine (bulk, customer tier, and promo codes) with an enforced 15% margin protection cap and BigDecimal (HALF_UP) precision.',
         'Prevented coupon overselling under concurrent checkouts using native SQL pessimistic row locking (SELECT ... FOR UPDATE), verified with a live 50-request concurrency test (0 oversells).',
@@ -127,6 +129,8 @@ export const portfolioData = {
       ],
       summary:
         'A full-stack emergency donor-matching platform that connects blood requesters with nearby eligible donors in real time using geolocation filtering and automated multi-channel alerts.',
+      shortSummary:
+        'Emergency blood donor matching with geolocation & alerts.',
       highlights: [
         'Designed stateless, role-based authentication and API protection using Spring Security and JWT.',
         'Implemented proximity-based donor matching using the Haversine distance formula to surface nearby matches quickly.',
@@ -159,6 +163,8 @@ export const portfolioData = {
       ],
       summary:
         'A full-stack civic grievance portal allowing citizens to submit, track, and manage municipal complaints through a structured database-backed workflow.',
+      shortSummary:
+        'Civic grievance portal for municipal complaint tracking.',
       highlights: [
         'Built server-side request handling and MySQL persistence using Java Servlets, JSP, and JDBC.',
         'Created a responsive interface with Bootstrap 5 and JavaScript for complaint submission and status tracking.',

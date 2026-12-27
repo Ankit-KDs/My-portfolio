@@ -50,7 +50,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 w-full pointer-events-none">
       <nav
         aria-label="Primary navigation"
-        className="max-w-7xl mx-auto px-4 sm:px-8 h-[74px] flex items-center justify-between gap-4"
+        className="max-w-[1640px] w-full mx-auto px-5 sm:px-8 lg:px-12 h-[74px] flex items-center justify-between gap-4 relative"
       >
         {/* Left Brand Pill */}
         <a

@@ -151,7 +151,7 @@ export default function Skills() {
       id="skills"
       className="py-20 sm:py-28 bg-[#FFFFFF] text-[#0E0E0E] border-t border-[#E3E1DB]"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-8">
+      <div className="max-w-[1640px] mx-auto px-5 sm:px-8 lg:px-14">
         <SectionHeading
           mutedTitle="My toolkit —"
           title="the stack I build and ship with."

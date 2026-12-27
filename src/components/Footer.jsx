@@ -6,7 +6,7 @@ export default function Footer() {
 
   return (
     <footer className="relative z-10 bg-[#0E0E0E] text-white pt-16 pb-10 overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-8">
+      <div className="max-w-[1640px] mx-auto px-5 sm:px-8 lg:px-14">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-14">
           <div className="lg:col-span-5">
             <a

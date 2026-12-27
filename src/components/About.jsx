@@ -92,9 +92,9 @@ export default function About() {
   return (
     <section
       id="about"
-      className="py-20 sm:py-28 bg-[#F6F5F1] text-[#0E0E0E] border-t border-[#E3E1DB] overflow-x-hidden"
+      className="py-20 sm:py-28 bg-[#F6F5F1] text-[#0E0E0E] border-t border-[#E3E1DB] overflow-x-clip"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-8">
+      <div className="max-w-[1640px] mx-auto px-5 sm:px-8 lg:px-14">
         <SectionHeading
           mutedTitle="Architecture & experience"
           title="Where I build, and how it connects."

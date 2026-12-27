@@ -1,240 +1,305 @@
-import { Fragment, useEffect, useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, Check, ExternalLink } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { useReducedMotion } from 'framer-motion'
+import { ArrowLeft, ArrowUpRight, Bookmark, Check, ExternalLink } from 'lucide-react'
 import { portfolioData } from '../data/portfolio'
 import { GitHubIcon } from './Icons'
 
-const MAX_VISIBLE_TAGS = 6
+const MAX_CARD_TAGS = 5
 
-function FlowSteps({ steps, shouldReduceMotion }) {
-  return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      {steps.map((step, idx) => (
-        <Fragment key={step}>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono text-[#E4E4E7] bg-white/[0.06] border border-white/[0.12]">
-            {step}
-          </span>
-          {idx < steps.length - 1 && (
-            <motion.span
-              aria-hidden="true"
-              animate={shouldReduceMotion ? undefined : { opacity: [0.45, 1, 0.45] }}
-              transition={
-                shouldReduceMotion
-                  ? undefined
-                  : { duration: 1.6, repeat: Infinity, delay: idx * 0.2 }
-              }
-              className="text-[#A1A1AA]"
-            >
-              <ArrowRight className="w-3 h-3" />
-            </motion.span>
-          )}
-        </Fragment>
-      ))}
-    </div>
-  )
-}
-
-function FolderProjectCard({ project, index, shouldReduceMotion, onSelectProject }) {
+function FolderProjectCard({
+  project,
+  index,
+  cardRef,
+  anchorRef,
+  onSelectProject,
+}) {
   const [pageIdx, setPageIdx] = useState(0)
   const previews = project.previews || []
   const currentPreview = previews[pageIdx] || previews[0]
-  const visibleTags = project.techStack.slice(0, MAX_VISIBLE_TAGS)
-  const hiddenCount = Math.max(0, project.techStack.length - MAX_VISIBLE_TAGS)
+  const visibleTags = project.techStack.slice(0, MAX_CARD_TAGS)
+  const stickyTopPx = 78 + index * 14
 
   return (
-    <motion.div
-      id={`project-${project.id}`}
-      data-project-id={project.id}
-      initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.05 }}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      className="scroll-mt-24"
-    >
-      {/* Top-Left Folder Tab Notch */}
-      <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-t-2xl bg-[#18181B] text-[#D4D4D8] border border-b-0 border-white/[0.08] font-mono text-[11px]">
-        <span className="text-[#9A9A9A]">0{index + 1}</span>
-        <span>·</span>
-        <span>{project.shortTitle}</span>
-      </div>
+    <>
+      {/* Non-sticky anchor for accurate scroll-jump & progress tracking */}
+      <div
+        id={`project-${project.id}`}
+        ref={anchorRef}
+        className="h-px w-full pointer-events-none scroll-mt-24"
+        aria-hidden="true"
+      />
 
-      {/* Main Dark Folder Card */}
-      <article
-        onClick={() => onSelectProject(project)}
-        className="group rounded-b-3xl rounded-tr-3xl bg-[#18181B] text-white border border-white/[0.08] shadow-[0_38px_75px_-34px_rgba(0,0,0,0.45)] overflow-hidden cursor-pointer transition-transform duration-300 hover:-translate-y-0.5"
+      {/* Sticky stacking card (active on BOTH mobile & desktop) */}
+      <div
+        ref={cardRef}
+        data-project-id={project.id}
+        style={{
+          top: `${stickyTopPx}px`,
+          zIndex: 10 + index,
+          transformOrigin: '50% 100%',
+        }}
+        className="sticky will-change-transform pb-8 sm:pb-14 last:pb-0"
       >
-        {currentPreview && (
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="m-3 sm:m-4 rounded-2xl bg-[#0B0B0D] border border-white/[0.08] overflow-hidden"
+        <div className="max-w-[540px] lg:max-w-[590px] w-full mx-auto lg:mx-0">
+          {/* Top-Left Folder Tab Notch */}
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-t-xl bg-[#18181B] text-[#D4D4D8] border border-b-0 border-white/[0.08] font-mono text-[11px]">
+            <span className="text-[#9A9A9A]">0{index + 1}</span>
+            <span>·</span>
+            <span>{project.shortTitle}</span>
+          </div>
+
+          {/* Sleek Compact Dark Folder Card */}
+          <article
+            onClick={() => onSelectProject(project)}
+            className="group rounded-b-3xl rounded-tr-3xl bg-[#18181B] text-white border border-white/[0.08] shadow-[0_34px_70px_-30px_rgba(0,0,0,0.48)] overflow-hidden cursor-pointer transition-transform duration-300 hover:-translate-y-0.5"
           >
-            <div className="px-3.5 py-2 bg-[#111114] border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5" aria-hidden="true">
-                <span className="w-2.5 h-2.5 rounded-full bg-white/20" />
-                <span className="w-2.5 h-2.5 rounded-full bg-white/20" />
-                <span className="w-2.5 h-2.5 rounded-full bg-white/20" />
+            {currentPreview && (
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="m-2.5 sm:m-3 rounded-2xl bg-[#0B0B0D] border border-white/[0.08] overflow-hidden"
+              >
+                <div className="px-3 py-1.5 bg-[#111114] border-b border-white/[0.08] flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5" aria-hidden="true">
+                    <span className="w-2 h-2 rounded-full bg-white/25" />
+                    <span className="w-2 h-2 rounded-full bg-white/25" />
+                    <span className="w-2 h-2 rounded-full bg-white/25" />
+                  </div>
+
+                  {previews.length > 1 && (
+                    <div className="flex items-center gap-1 overflow-x-auto max-w-full">
+                      {previews.map((item, idx) => (
+                        <button
+                          key={item.src}
+                          type="button"
+                          onClick={() => setPageIdx(idx)}
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-mono whitespace-nowrap transition-colors cursor-pointer ${
+                            idx === pageIdx
+                              ? 'bg-white text-[#0E0E0E] font-medium'
+                              : 'text-[#A1A1AA] hover:text-white'
+                          }`}
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#09090B]">
+                  <img
+                    src={currentPreview.src}
+                    alt={`${project.title} — ${currentPreview.label}`}
+                    loading="lazy"
+                    className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Minimal Kabir-style Bottom Info Bar */}
+            <div className="px-4 sm:px-6 pb-4 sm:pb-5 pt-2">
+              <div className="flex flex-wrap gap-1.5 mb-2.5">
+                {visibleTags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="px-2 py-0.5 rounded-full text-[10px] font-mono text-[#D4D4D8] bg-white/[0.06] border border-white/[0.09]"
+                  >
+                    {tag}
+                  </span>
+                ))}
               </div>
 
-              {previews.length > 1 && (
-                <div className="flex items-center gap-1 overflow-x-auto max-w-full">
-                  {previews.map((item, idx) => {
-                    const active = idx === pageIdx
-                    return (
-                      <button
-                        key={item.src}
-                        type="button"
-                        onClick={() => setPageIdx(idx)}
-                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono whitespace-nowrap transition-colors cursor-pointer ${
-                          active
-                            ? 'bg-white text-[#0E0E0E] font-medium'
-                            : 'text-[#A1A1AA] hover:text-white'
-                        }`}
-                      >
-                        {item.label}
-                      </button>
-                    )
-                  })}
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <h3 className="font-display font-semibold text-xl sm:text-2xl text-white tracking-tight truncate">
+                    {project.shortTitle}
+                  </h3>
+                  <p className="mt-1 text-xs sm:text-[13px] text-[#B4B4BC] line-clamp-1">
+                    {project.shortSummary || project.summary}
+                  </p>
                 </div>
-              )}
-            </div>
 
-            <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#09090B]">
-              <img
-                src={currentPreview.src}
-                alt={`${project.title} — ${currentPreview.label}`}
-                loading="lazy"
-                className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]"
-              />
-            </div>
-          </div>
-        )}
-
-        <div className="px-5 sm:px-7 pb-6 pt-2">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#A1A1AA]">
-            <span>{project.statusBadge}</span>
-            {project.featured && (
-              <>
-                <span>·</span>
-                <span className="text-[#3DDC84]">Featured</span>
-              </>
-            )}
-          </div>
-
-          <h3 className="mt-1.5 font-display font-semibold text-2xl sm:text-[1.65rem] text-white tracking-tight">
-            {project.title}
-          </h3>
-
-          <p className="mt-2 text-sm leading-relaxed text-[#D4D4D8]">
-            {project.summary}
-          </p>
-
-          {project.flow?.length > 0 && (
-            <div className="mt-4">
-              <FlowSteps steps={project.flow} shouldReduceMotion={shouldReduceMotion} />
-            </div>
-          )}
-
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            {visibleTags.map((tag) => (
-              <span
-                key={tag}
-                className="px-2.5 py-0.5 rounded-full text-[11px] font-mono text-[#E4E4E7] bg-white/[0.06] border border-white/[0.1]"
-              >
-                {tag}
-              </span>
-            ))}
-            {hiddenCount > 0 && (
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono text-white bg-white/[0.12]">
-                +{hiddenCount} more
-              </span>
-            )}
-          </div>
-
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="mt-6 pt-4 border-t border-white/[0.1] flex flex-wrap items-center justify-between gap-2.5"
-          >
-            <button
-              type="button"
-              onClick={() => onSelectProject(project)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium text-[#0E0E0E] bg-white hover:bg-[#F4F4F5] transition-colors cursor-pointer"
-            >
-              <span>Open Details</span>
-              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {project.githubUrl && (
-                <a
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium text-white bg-white/[0.08] border border-white/[0.14] hover:bg-white/[0.15] transition-colors"
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="shrink-0 flex items-center gap-1.5"
                 >
-                  <GitHubIcon className="w-3.5 h-3.5" />
-                  <span>GitHub</span>
-                </a>
-              )}
+                  {project.githubUrl && (
+                    <a
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${project.shortTitle} GitHub repository`}
+                      className="w-8 h-8 rounded-full grid place-items-center text-white bg-white/[0.08] border border-white/[0.14] hover:bg-white/[0.18] transition-colors"
+                    >
+                      <GitHubIcon className="w-3.5 h-3.5" />
+                    </a>
+                  )}
 
-              {project.liveUrl && (
-                <a
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium text-white bg-[#2F55FF] hover:bg-[#1D4ED8] transition-colors"
-                >
-                  <span>Live Demo</span>
-                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                </a>
-              )}
+                  {project.liveUrl && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${project.shortTitle} Live demo`}
+                      className="w-8 h-8 rounded-full grid place-items-center text-white bg-[#2F55FF] hover:bg-[#1D4ED8] transition-colors"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                    </a>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => onSelectProject(project)}
+                    className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full text-xs font-medium text-[#0E0E0E] bg-white hover:bg-[#E4E4E7] transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <span>Details</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
             </div>
-          </div>
+          </article>
         </div>
-      </article>
-    </motion.div>
+      </div>
+    </>
   )
 }
 
 export default function Projects({ onSelectProject }) {
   const shouldReduceMotion = useReducedMotion()
   const projects = portfolioData.projects
-  const [activeId, setActiveId] = useState(projects[0]?.id || 'pricematrix')
+
+  const cardRefs = useRef([])
+  const anchorRefs = useRef([])
+  const pillRefs = useRef([])
+
+  const [activeIndex, setActiveIndex] = useState(0)
+  const activeIdxRef = useRef(0)
 
   useEffect(() => {
-    const updateActive = () => {
-      const mid = window.innerHeight * 0.45
-      for (const proj of projects) {
-        const el = document.getElementById(`project-${proj.id}`)
-        if (!el) continue
-        const r = el.getBoundingClientRect()
-        if (r.top <= mid && r.bottom >= mid * 0.4) {
-          setActiveId(proj.id)
-          break
+    let rafId = 0
+    let targetFloat = 0
+    let smoothFloat = 0
+
+    const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v))
+
+    const updateFromScroll = () => {
+      const anchors = anchorRefs.current
+      const cards = cardRefs.current
+      const vh = window.innerHeight
+      const focusY = vh * 0.24
+
+      // 1. Compute continuous active float (0 .. projects.length - 1) from anchor positions
+      const tops = anchors.map((el) => (el ? el.getBoundingClientRect().top : 0))
+      if (tops.length > 1) {
+        if (tops[0] >= focusY) {
+          targetFloat = 0
+        } else if (tops[tops.length - 1] <= focusY) {
+          targetFloat = tops.length - 1
+        } else {
+          for (let i = 0; i < tops.length - 1; i++) {
+            if (tops[i] <= focusY && tops[i + 1] >= focusY) {
+              const span = Math.max(1, tops[i + 1] - tops[i])
+              targetFloat = i + clamp((focusY - tops[i]) / span, 0, 1)
+              break
+            }
+          }
         }
       }
-    }
-    window.addEventListener('scroll', updateActive, { passive: true })
-    return () => window.removeEventListener('scroll', updateActive)
-  }, [projects])
 
-  const handleJump = (projectId) => {
-    setActiveId(projectId)
-    const target = document.getElementById(`project-${projectId}`)
-    if (target) {
-      target.scrollIntoView({
-        behavior: shouldReduceMotion ? 'auto' : 'smooth',
-        block: 'start',
+      // 2. Smoothly lerp active float for the right-hand orbital arc pills
+      smoothFloat = shouldReduceMotion ? targetFloat : smoothFloat + (targetFloat - smoothFloat) * 0.16
+      const rounded = Math.round(smoothFloat)
+      if (rounded !== activeIdxRef.current) {
+        activeIdxRef.current = rounded
+        setActiveIndex(rounded)
+      }
+
+      // Apply Kabir Sen quadratic arc transforms to right-side selector pills
+      pillRefs.current.forEach((pill, i) => {
+        if (!pill) return
+        if (shouldReduceMotion) {
+          pill.style.transform = `translate3d(0px, ${(i - rounded) * 58}px, 0px)`
+          pill.style.opacity = '1'
+          pill.style.filter = 'none'
+          return
+        }
+        const d = i - smoothFloat
+        const ad = Math.abs(d)
+        const norm = Math.min(ad, 2) / 2
+        const tx = -((1 - norm) ** 1.6 * 58)
+        const ty = d * 60
+        const sc = 1 - ad * 0.055
+        pill.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0px) scale(${sc.toFixed(3)})`
+        pill.style.opacity = `${clamp(1 - ad * 0.24, 0.34, 1).toFixed(3)}`
+        pill.style.filter = ad > 1.45 ? `blur(${((ad - 1.45) * 1.4).toFixed(2)}px)` : 'none'
       })
+
+      // 3. Apply sticky upper-card fade & shrink as next card scrolls over it (desktop + mobile)
+      if (!shouldReduceMotion) {
+        for (let i = 0; i < cards.length; i++) {
+          const card = cards[i]
+          if (!card) continue
+          if (i === cards.length - 1) {
+            card.style.opacity = '1'
+            card.style.transform = 'none'
+            continue
+          }
+          const nextAnchor = anchors[i + 1]
+          const currRect = card.getBoundingClientRect()
+          if (!nextAnchor) continue
+          const nextTop = nextAnchor.getBoundingClientRect().top
+          const cardHeight = Math.max(280, currRect.height)
+          const coverStart = currRect.top + cardHeight * 0.85
+          const coverEnd = currRect.top + 14
+          const overlap = clamp((coverStart - nextTop) / Math.max(120, coverStart - coverEnd), 0, 1)
+
+          const scale = 1 - overlap * 0.085
+          const opacity = 1 - overlap * 0.92
+          const yShift = -overlap * 14
+          card.style.opacity = opacity.toFixed(3)
+          card.style.transform = `translate3d(0, ${yShift.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`
+        }
+      }
+
+      if (!shouldReduceMotion && Math.abs(targetFloat - smoothFloat) > 0.002) {
+        rafId = requestAnimationFrame(updateFromScroll)
+      }
     }
+
+    const onScroll = () => {
+      cancelAnimationFrame(rafId)
+      rafId = requestAnimationFrame(updateFromScroll)
+    }
+
+    updateFromScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll, { passive: true })
+
+    return () => {
+      cancelAnimationFrame(rafId)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [projects.length, shouldReduceMotion])
+
+  const handleJump = (index) => {
+    const anchor = anchorRefs.current[index]
+    if (!anchor) return
+    const targetTop = window.scrollY + anchor.getBoundingClientRect().top - 96
+    window.scrollTo({
+      top: Math.max(0, targetTop),
+      behavior: shouldReduceMotion ? 'auto' : 'smooth',
+    })
   }
 
   return (
     <section
       id="projects"
-      className="py-20 sm:py-28 bg-[#FFFFFF] text-[#0E0E0E] border-t border-[#E3E1DB]"
+      className="py-20 sm:py-28 bg-[#FFFFFF] text-[#0E0E0E] border-t border-[#E3E1DB] overflow-x-clip"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-        {/* Right Sticky Heading + Interactive Project Selector */}
+      <div className="max-w-[1640px] mx-auto px-5 sm:px-8 lg:px-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        {/* Right Sticky Heading + Kinetic Orbital Selector (Desktop) & Clean Tabs (Mobile) */}
         <div className="lg:col-span-5 lg:order-2 lg:sticky lg:top-28 lg:text-right">
           <h2 className="font-display font-semibold text-4xl sm:text-5xl tracking-tight text-[#0E0E0E]">
             Selected work
@@ -246,25 +311,29 @@ export default function Projects({ onSelectProject }) {
             SCROLL · OR TAP A PROJECT
           </p>
 
+          {/* Desktop Kinetic Curved Scroll Selector (#pk equivalent) */}
           <div
-            aria-label="Project list"
-            className="mt-7 flex flex-col lg:items-end gap-2.5"
+            aria-label="Project scroll selector"
+            className="hidden lg:block relative h-[210px] mt-10 select-none"
           >
             {projects.map((proj, index) => {
-              const active = proj.id === activeId
-              const activeIndex = projects.findIndex((p) => p.id === activeId)
+              const active = index === activeIndex
               const completed = index < activeIndex
               return (
                 <div
                   key={proj.id}
-                  onClick={() => handleJump(proj.id)}
-                  className={`inline-flex items-center justify-between lg:justify-end gap-3 px-4 py-2.5 rounded-full border transition-all cursor-pointer ${
+                  ref={(el) => {
+                    pillRefs.current[index] = el
+                  }}
+                  style={{ top: '50%', right: 0, marginTop: '-22px', transformOrigin: '100% 50%' }}
+                  onClick={() => handleJump(index)}
+                  className={`absolute inline-flex items-center justify-end gap-3 px-4 py-2.5 rounded-full border transition-colors duration-200 cursor-pointer will-change-transform ${
                     active
-                      ? 'bg-[#0E0E0E] text-white border-[#0E0E0E] shadow-[0_16px_32px_-16px_rgba(0,0,0,0.5)]'
-                      : 'bg-white text-[#555555] border-[#E3E1DB] hover:border-[#0E0E0E] hover:text-[#0E0E0E]'
+                      ? 'bg-[#0E0E0E] text-white border-[#0E0E0E] shadow-[0_18px_36px_-14px_rgba(0,0,0,0.48)]'
+                      : 'bg-white/95 backdrop-blur-md text-[#555555] border-[#E3E1DB] hover:border-[#0E0E0E] hover:text-[#0E0E0E]'
                   }`}
                 >
-                  <span className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium">
+                  <span className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium whitespace-nowrap">
                     {active ? (
                       <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                     ) : completed ? (
@@ -282,7 +351,7 @@ export default function Projects({ onSelectProject }) {
                         e.stopPropagation()
                         onSelectProject(proj)
                       }}
-                      className="px-2.5 py-0.5 rounded-full bg-white text-[#0E0E0E] font-mono text-[10px] font-semibold hover:bg-[#E5E5E5] cursor-pointer"
+                      className="px-2.5 py-0.5 rounded-full bg-white text-[#0E0E0E] font-mono text-[10px] font-semibold hover:bg-[#E5E5E5] cursor-pointer whitespace-nowrap"
                     >
                       Read details
                     </button>
@@ -291,16 +360,49 @@ export default function Projects({ onSelectProject }) {
               )
             })}
           </div>
+
+          <div className="hidden lg:flex items-center justify-end gap-2 mt-8 font-mono text-xs text-[#9A9A9A] tabular-nums">
+            <span>{String(activeIndex + 1).padStart(2, '0')}</span>
+            <span>/</span>
+            <span>{String(projects.length).padStart(2, '0')}</span>
+          </div>
+
+          {/* Mobile Compact Quick-Jump Strip */}
+          <div className="mt-5 flex lg:hidden flex-wrap gap-2">
+            {projects.map((proj, index) => {
+              const active = index === activeIndex
+              return (
+                <button
+                  key={proj.id}
+                  type="button"
+                  onClick={() => handleJump(index)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                    active
+                      ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
+                      : 'bg-white text-[#555555] border-[#E3E1DB]'
+                  }`}
+                >
+                  <span>0{index + 1}</span>
+                  <span>{proj.shortTitle}</span>
+                </button>
+              )
+            })}
+          </div>
         </div>
 
-        {/* Left Folder-Tabbed Dark Project Cards */}
-        <div className="lg:col-span-7 lg:order-1 space-y-12">
+        {/* Left Sticky Stacking Showcase Cards */}
+        <div className="lg:col-span-7 lg:order-1 relative pb-4 sm:pb-8">
           {projects.map((project, index) => (
             <FolderProjectCard
               key={project.id}
               project={project}
               index={index}
-              shouldReduceMotion={shouldReduceMotion}
+              cardRef={(el) => {
+                cardRefs.current[index] = el
+              }}
+              anchorRef={(el) => {
+                anchorRefs.current[index] = el
+              }}
               onSelectProject={onSelectProject}
             />
           ))}
