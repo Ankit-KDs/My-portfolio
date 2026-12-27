@@ -17,7 +17,7 @@ function FolderProjectCard({
   const previews = project.previews || []
   const currentPreview = previews[pageIdx] || previews[0]
   const visibleTags = project.techStack.slice(0, MAX_CARD_TAGS)
-  const stickyTopPx = 78 + index * 14
+  const stickyTopPx = 78 + index * 12
 
   return (
     <>
@@ -29,18 +29,18 @@ function FolderProjectCard({
         aria-hidden="true"
       />
 
-      {/* Sticky stacking card (active on BOTH mobile & desktop) */}
+      {/* Sticky stack ONLY on mobile (< lg); normal flow scrolling up on desktop (>= lg) */}
       <div
         ref={cardRef}
         data-project-id={project.id}
         style={{
-          top: `${stickyTopPx}px`,
+          '--sticky-top': `${stickyTopPx}px`,
           zIndex: 10 + index,
-          transformOrigin: '50% 100%',
+          transformOrigin: '50% 0%',
         }}
-        className="sticky will-change-transform pb-8 sm:pb-14 last:pb-0"
+        className="sticky top-[var(--sticky-top)] lg:static pb-8 sm:pb-12 lg:pb-0 lg:mb-14 last:pb-0 last:lg:mb-0 will-change-transform"
       >
-        <div className="max-w-[540px] lg:max-w-[590px] w-full mx-auto lg:mx-0">
+        <div className="max-w-[450px] lg:max-w-[495px] w-full mx-auto lg:mx-0">
           {/* Top-Left Folder Tab Notch */}
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-t-xl bg-[#18181B] text-[#D4D4D8] border border-b-0 border-white/[0.08] font-mono text-[11px]">
             <span className="text-[#9A9A9A]">0{index + 1}</span>
@@ -48,10 +48,10 @@ function FolderProjectCard({
             <span>{project.shortTitle}</span>
           </div>
 
-          {/* Sleek Compact Dark Folder Card */}
+          {/* Compact Dark Folder Card */}
           <article
             onClick={() => onSelectProject(project)}
-            className="group rounded-b-3xl rounded-tr-3xl bg-[#18181B] text-white border border-white/[0.08] shadow-[0_34px_70px_-30px_rgba(0,0,0,0.48)] overflow-hidden cursor-pointer transition-transform duration-300 hover:-translate-y-0.5"
+            className="group rounded-b-3xl rounded-tr-3xl bg-[#18181B] text-white border border-white/[0.08] shadow-[0_32px_66px_-28px_rgba(0,0,0,0.46)] overflow-hidden cursor-pointer transition-transform duration-300 hover:-translate-y-0.5"
           >
             {currentPreview && (
               <div
@@ -96,9 +96,9 @@ function FolderProjectCard({
               </div>
             )}
 
-            {/* Minimal Kabir-style Bottom Info Bar */}
-            <div className="px-4 sm:px-6 pb-4 sm:pb-5 pt-2">
-              <div className="flex flex-wrap gap-1.5 mb-2.5">
+            {/* Minimal Bottom Bar */}
+            <div className="px-4 sm:px-5 pb-4 pt-1.5">
+              <div className="flex flex-wrap gap-1.5 mb-2">
                 {visibleTags.map((tag) => (
                   <span
                     key={tag}
@@ -111,10 +111,10 @@ function FolderProjectCard({
 
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <h3 className="font-display font-semibold text-xl sm:text-2xl text-white tracking-tight truncate">
+                  <h3 className="font-display font-semibold text-lg sm:text-xl text-white tracking-tight truncate">
                     {project.shortTitle}
                   </h3>
-                  <p className="mt-1 text-xs sm:text-[13px] text-[#B4B4BC] line-clamp-1">
+                  <p className="mt-0.5 text-xs text-[#B4B4BC] line-clamp-1">
                     {project.shortSummary || project.summary}
                   </p>
                 </div>
@@ -150,7 +150,7 @@ function FolderProjectCard({
                   <button
                     type="button"
                     onClick={() => onSelectProject(project)}
-                    className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full text-xs font-medium text-[#0E0E0E] bg-white hover:bg-[#E4E4E7] transition-colors cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-[#0E0E0E] bg-white hover:bg-[#E4E4E7] transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <span>Details</span>
                     <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -186,10 +186,11 @@ export default function Projects({ onSelectProject }) {
     const updateFromScroll = () => {
       const anchors = anchorRefs.current
       const cards = cardRefs.current
+      const isDesktop = window.innerWidth >= 1024
       const vh = window.innerHeight
-      const focusY = vh * 0.24
+      const focusY = vh * 0.28
 
-      // 1. Compute continuous active float (0 .. projects.length - 1) from anchor positions
+      // 1. Continuous scroll progress across projects (0 .. N-1)
       const tops = anchors.map((el) => (el ? el.getBoundingClientRect().top : 0))
       if (tops.length > 1) {
         if (tops[0] >= focusY) {
@@ -215,7 +216,6 @@ export default function Projects({ onSelectProject }) {
         setActiveIndex(rounded)
       }
 
-      // Apply Kabir Sen quadratic arc transforms to right-side selector pills
       pillRefs.current.forEach((pill, i) => {
         if (!pill) return
         if (shouldReduceMotion) {
@@ -235,30 +235,48 @@ export default function Projects({ onSelectProject }) {
         pill.style.filter = ad > 1.45 ? `blur(${((ad - 1.45) * 1.4).toFixed(2)}px)` : 'none'
       })
 
-      // 3. Apply sticky upper-card fade & shrink as next card scrolls over it (desktop + mobile)
+      // 3. Card fade behavior:
+      //    - Desktop (>= lg): Previous card scrolls upward cleanly (not stacked) & fades out as it passes the top line!
+      //    - Mobile (< lg): Sticky stack where next card glides over the previous card while it fades behind it!
       if (!shouldReduceMotion) {
-        for (let i = 0; i < cards.length; i++) {
-          const card = cards[i]
-          if (!card) continue
-          if (i === cards.length - 1) {
-            card.style.opacity = '1'
-            card.style.transform = 'none'
-            continue
+        if (isDesktop) {
+          for (let i = 0; i < cards.length; i++) {
+            const card = cards[i]
+            if (!card) continue
+            const rect = card.getBoundingClientRect()
+            // Start fading gently as the card climbs near the top navbar (top < 110px) until its bottom clears the top edge
+            const fadeStart = 110
+            const fadeSpan = Math.max(220, rect.height * 0.72)
+            const exitProgress = clamp((fadeStart - rect.top) / fadeSpan, 0, 1)
+            const opacity = 1 - exitProgress * 0.94
+            const scale = 1 - exitProgress * 0.055
+            card.style.opacity = opacity.toFixed(3)
+            card.style.transform = exitProgress > 0.002 ? `scale(${scale.toFixed(3)})` : 'none'
           }
-          const nextAnchor = anchors[i + 1]
-          const currRect = card.getBoundingClientRect()
-          if (!nextAnchor) continue
-          const nextTop = nextAnchor.getBoundingClientRect().top
-          const cardHeight = Math.max(280, currRect.height)
-          const coverStart = currRect.top + cardHeight * 0.85
-          const coverEnd = currRect.top + 14
-          const overlap = clamp((coverStart - nextTop) / Math.max(120, coverStart - coverEnd), 0, 1)
+        } else {
+          for (let i = 0; i < cards.length; i++) {
+            const card = cards[i]
+            if (!card) continue
+            if (i === cards.length - 1) {
+              card.style.opacity = '1'
+              card.style.transform = 'none'
+              continue
+            }
+            const nextAnchor = anchors[i + 1]
+            const currRect = card.getBoundingClientRect()
+            if (!nextAnchor) continue
+            const nextTop = nextAnchor.getBoundingClientRect().top
+            const cardHeight = Math.max(260, currRect.height)
+            const coverStart = currRect.top + cardHeight * 0.85
+            const coverEnd = currRect.top + 14
+            const overlap = clamp((coverStart - nextTop) / Math.max(120, coverStart - coverEnd), 0, 1)
 
-          const scale = 1 - overlap * 0.085
-          const opacity = 1 - overlap * 0.92
-          const yShift = -overlap * 14
-          card.style.opacity = opacity.toFixed(3)
-          card.style.transform = `translate3d(0, ${yShift.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`
+            const scale = 1 - overlap * 0.085
+            const opacity = 1 - overlap * 0.92
+            const yShift = -overlap * 14
+            card.style.opacity = opacity.toFixed(3)
+            card.style.transform = `translate3d(0, ${yShift.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`
+          }
         }
       }
 
@@ -286,7 +304,7 @@ export default function Projects({ onSelectProject }) {
   const handleJump = (index) => {
     const anchor = anchorRefs.current[index]
     if (!anchor) return
-    const targetTop = window.scrollY + anchor.getBoundingClientRect().top - 96
+    const targetTop = window.scrollY + anchor.getBoundingClientRect().top - 104
     window.scrollTo({
       top: Math.max(0, targetTop),
       behavior: shouldReduceMotion ? 'auto' : 'smooth',
@@ -311,7 +329,7 @@ export default function Projects({ onSelectProject }) {
             SCROLL · OR TAP A PROJECT
           </p>
 
-          {/* Desktop Kinetic Curved Scroll Selector (#pk equivalent) */}
+          {/* Desktop Kinetic Curved Scroll Selector */}
           <div
             aria-label="Project scroll selector"
             className="hidden lg:block relative h-[210px] mt-10 select-none"
@@ -390,8 +408,8 @@ export default function Projects({ onSelectProject }) {
           </div>
         </div>
 
-        {/* Left Sticky Stacking Showcase Cards */}
-        <div className="lg:col-span-7 lg:order-1 relative pb-4 sm:pb-8">
+        {/* Left Cards Column (Sticky stacking on mobile, upper-fade vertical scroll on desktop) */}
+        <div className="lg:col-span-7 lg:order-1 relative pb-4 sm:pb-8 lg:pb-0">
           {projects.map((project, index) => (
             <FolderProjectCard
               key={project.id}
