@@ -3,6 +3,7 @@ import { MotionConfig } from 'framer-motion'
 import ScrollProgress from './components/ScrollProgress'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
+import AboutTop from './components/AboutTop'
 import About from './components/About'
 import Projects from './components/Projects'
 import ProjectModal from './components/ProjectModal'
@@ -22,10 +23,11 @@ export default function App() {
 
         <main className="relative z-10 flex-1">
           <Hero />
+          <AboutTop />
           <Projects onSelectProject={setSelectedProject} />
-          <About />
           <Skills />
           <Achievements />
+          <About />
           <Contact />
         </main>
 

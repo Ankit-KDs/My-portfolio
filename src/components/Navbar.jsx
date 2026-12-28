@@ -24,14 +24,19 @@ export default function Navbar() {
         return
       }
 
-      const offset = 160
+      const offset = 180
       let current = 'hero'
-      for (const id of sectionIds) {
-        const el = document.getElementById(id)
-        if (!el) continue
-        const top = el.getBoundingClientRect().top
-        if (top <= offset) {
-          current = id
+      const ordered = sectionIds
+        .map((id) => {
+          const el = document.getElementById(id)
+          return el ? { id, top: el.getBoundingClientRect().top } : null
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.top - b.top)
+
+      for (const item of ordered) {
+        if (item.top <= offset) {
+          current = item.id
         }
       }
       setActiveSection(current)

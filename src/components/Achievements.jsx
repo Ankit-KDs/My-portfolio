@@ -1,7 +1,7 @@
-import { useReducedMotion } from 'framer-motion'
+import { useRef } from 'react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { Award, ExternalLink, Trophy } from 'lucide-react'
 import { portfolioData } from '../data/portfolio'
-import GlowCard from './GlowCard'
 import { LeetCodeIcon } from './Icons'
 import SectionHeading from './SectionHeading'
 
@@ -11,21 +11,21 @@ const iconMap = {
   codequest: Trophy,
 }
 
-const badgeStyleMap = {
-  Elite: 'bg-[#0E0E0E] text-white border-[#0E0E0E]',
-  Silver: 'bg-[#F6F5F1] text-[#0E0E0E] border-[#D4D4D8]',
-  '150+ Solved': 'bg-[#0E0E0E] text-white border-[#0E0E0E]',
-  DSA: 'bg-[#F6F5F1] text-[#0E0E0E] border-[#D4D4D8]',
-  Participation: 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]',
-}
-
 export default function Achievements() {
   const shouldReduceMotion = useReducedMotion()
+  const wrapRef = useRef(null)
+
+  const { scrollYProgress } = useScroll({
+    target: wrapRef,
+    offset: ['start end', 'end start'],
+  })
+
+  const driftX = useTransform(scrollYProgress, [0, 1], ['8%', '-14%'])
 
   return (
     <section
       id="achievements"
-      className="relative py-20 sm:py-28 bg-[#F6F5F1] text-[#0E0E0E] border-t border-[#E3E1DB] overflow-hidden"
+      className="relative py-20 sm:py-28 bg-[#F6F5F1] text-[#0E0E0E] border-t border-[#E3E1DB] overflow-x-clip"
     >
       <div
         aria-hidden="true"
@@ -48,71 +48,85 @@ export default function Achievements() {
           align="center"
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-          {portfolioData.achievements.map((item, index) => {
-            const Icon = iconMap[item.id] || Award
-            return (
-              <GlowCard
-                key={item.id}
-                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.05 }}
-                transition={{ duration: 0.45, delay: index * 0.08, ease: 'easeOut' }}
-                hoverLift={-3}
-                className="h-full rounded-2xl p-6 transition-shadow duration-300 hover:shadow-[0_24px_55px_-22px_rgba(0,0,0,0.22)]"
-              >
-                <div className="h-full flex flex-col justify-between gap-4">
-                  <div>
-                    <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                      <div className="w-10 h-10 rounded-full bg-[#0E0E0E] text-white flex items-center justify-center shrink-0">
-                        <Icon className="w-4 h-4" aria-hidden="true" />
-                      </div>
+        <div ref={wrapRef} className="relative py-6 sm:py-10 overflow-hidden">
+          <motion.p
+            aria-hidden="true"
+            style={shouldReduceMotion ? undefined : { x: driftX }}
+            className="whitespace-nowrap font-display font-extrabold text-[3.5rem] sm:text-[6.5rem] tracking-[-0.05em] text-[#0E0E0E]/[0.045] select-none pointer-events-none mb-[-2rem] sm:mb-[-3.2rem]"
+          >
+            VERIFIED CREDENTIALS · ELITE SILVER · 150+ DSA · CODEQUEST ·
+          </motion.p>
 
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {item.badges?.map((badge) => (
-                          <span
-                            key={badge}
-                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium border ${
-                              badgeStyleMap[badge] ||
-                              'bg-[#F6F5F1] text-[#0E0E0E] border-[#E3E1DB]'
-                            }`}
-                          >
-                            {badge}
-                          </span>
-                        ))}
-                      </div>
+          <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-12 pt-4 items-stretch">
+            {portfolioData.achievements.map((item, idx) => {
+              const Icon = iconMap[item.id] || Award
+              return (
+                <motion.div
+                  key={item.id}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.45, delay: idx * 0.1 }}
+                  className="h-full flex flex-col items-center justify-between text-center group"
+                >
+                  <div className="flex flex-col items-center">
+                    {/* 3D Minted Circular Medallion (flips on scroll entry + spins 360° on hover) */}
+                    <div style={{ perspective: '900px' }}>
+                      <motion.div
+                        initial={shouldReduceMotion ? false : { rotateY: -90, scale: 0.9 }}
+                        whileInView={{ rotateY: 0, scale: 1 }}
+                        whileHover={
+                          shouldReduceMotion ? undefined : { rotateY: 360, scale: 1.08 }
+                        }
+                        viewport={{ once: true, amount: 0.2 }}
+                        transition={{
+                          duration: 0.72,
+                          delay: idx * 0.1,
+                          ease: 'easeInOut',
+                        }}
+                        className="w-24 h-24 rounded-full bg-[#0B0C0F] text-emerald-400 border-4 border-white shadow-[0_20px_40px_-14px_rgba(0,0,0,0.4)] grid place-items-center mb-5 cursor-pointer"
+                      >
+                        <Icon className="w-8 h-8" aria-hidden="true" />
+                      </motion.div>
                     </div>
 
-                    <h3 className="font-display font-semibold text-lg text-[#0E0E0E]">
+                    <div className="flex flex-wrap justify-center gap-1.5 mb-2.5">
+                      {item.badges?.map((badge) => (
+                        <span
+                          key={badge}
+                          className="px-2.5 py-0.5 rounded-full font-mono text-[11px] bg-white border border-[#DEDCD5] text-[#0E0E0E]"
+                        >
+                          {badge}
+                        </span>
+                      ))}
+                    </div>
+
+                    <h3 className="font-display font-bold text-xl text-[#0E0E0E]">
                       {item.title}
                     </h3>
-
                     <p className="mt-1 font-mono text-xs text-[#6B6B6B]">
                       {item.meta}
                     </p>
-
-                    <p className="mt-3 text-sm leading-relaxed text-[#4B5563]">
+                    <p className="mt-3 text-sm text-[#4B5563] leading-relaxed max-w-xs">
                       {item.description}
                     </p>
                   </div>
 
-                  {(item.actionUrl || item.certificateUrl) && (
-                    <div className="pt-3 border-t border-[#EFEFEF]">
-                      <a
-                        href={item.actionUrl || item.certificateUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#0E0E0E] hover:text-[#2F55FF] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E0E0E] rounded"
-                      >
-                        <span>{item.actionLabel || 'View Certificate'}</span>
-                        <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                      </a>
-                    </div>
+                  {item.actionUrl && (
+                    <a
+                      href={item.actionUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-6 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#0E0E0E] hover:text-emerald-700 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0E0E0E] rounded"
+                    >
+                      <span>{item.actionLabel}</span>
+                      <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                    </a>
                   )}
-                </div>
-              </GlowCard>
-            )
-          })}
+                </motion.div>
+              )
+            })}
+          </div>
         </div>
       </div>
     </section>
