@@ -1,6 +1,8 @@
 import { ArrowUp } from 'lucide-react'
 import { portfolioData } from '../data/portfolio'
 
+const FOOTER_WORDMARK = Array.from('ANKIT KUMAR')
+
 export default function Footer() {
   const { contact, footer, hero, projects, resumeUrl, socialLinks } = portfolioData
 
@@ -109,11 +111,19 @@ export default function Footer() {
           </div>
         </div>
 
+        {/* Clean White Wordmark with Charcoal-Grey Per-Letter Hover */}
         <div
           aria-hidden="true"
-          className="pt-4 pb-6 border-b border-white/[0.12] font-display font-bold uppercase tracking-[-0.04em] text-[clamp(2.5rem,12.8vw,11.5rem)] leading-[0.86] text-white text-center select-none whitespace-nowrap"
+          className="pt-4 pb-6 border-b border-white/[0.12] font-display font-bold uppercase tracking-[-0.04em] text-[clamp(2.4rem,13.2vw,12.8rem)] leading-[0.86] text-center select-none whitespace-nowrap"
         >
-          ANKIT KUMAR
+          {FOOTER_WORDMARK.map((char, idx) => (
+            <span
+              key={idx}
+              className="inline-block text-white hover:text-[#71717A] transition-colors duration-200 cursor-default"
+            >
+              {char === ' ' ? '\u00A0' : char}
+            </span>
+          ))}
         </div>
 
         <div className="pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#6B6B6B]">

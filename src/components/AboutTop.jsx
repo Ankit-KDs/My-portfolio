@@ -41,18 +41,18 @@ export default function AboutTop() {
                 }
                 className="absolute inset-0 p-6 sm:p-12 flex flex-col justify-between text-white"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-emerald-400">
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-[#A1A1AA]">
                   <span>ABOUT · ANKIT KUMAR</span>
-                  <span className="text-white/60">INDIA · OPEN TO RELOCATION &amp; REMOTE</span>
+                  <span className="text-white/55">INDIA · OPEN TO RELOCATION &amp; REMOTE</span>
                 </div>
 
                 <motion.div
                   style={shouldReduceMotion ? undefined : { y: contentLift }}
                   className="max-w-3xl my-auto py-3 space-y-4"
                 >
-                  <h2 className="font-display font-bold text-2xl sm:text-4xl lg:text-5xl tracking-[-0.03em] leading-[1.08]">
+                  <h2 className="font-display font-bold text-2xl sm:text-4xl lg:text-5xl tracking-[-0.03em] leading-[1.08] text-[#A1A1AA]">
                     I enjoy turning complex problems into{' '}
-                    <span className="text-emerald-400">clean, reliable software.</span>
+                    <span className="text-white">clean, reliable software.</span>
                   </h2>
                   <p className="text-sm sm:text-base lg:text-[1.05rem] text-white/75 leading-relaxed max-w-2xl">
                     I&apos;m a Java Backend and Full-Stack Developer focused on structured system design, clear API boundaries, and working through algorithmic logic and edge cases upfront—before writing code. Currently targeting entry-level Software Engineer (SDE) and Java Backend Developer roles.
@@ -61,26 +61,26 @@ export default function AboutTop() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5 pt-4 border-t border-white/12">
                   <div>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-emerald-400 mb-0.5">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A1A1AA] mb-0.5">
                       01 · Approach
                     </p>
-                    <p className="text-xs sm:text-sm text-white/85">
+                    <p className="text-xs sm:text-sm text-white">
                       Edge cases &amp; clarity first
                     </p>
                   </div>
                   <div>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-emerald-400 mb-0.5">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A1A1AA] mb-0.5">
                       02 · Focus
                     </p>
-                    <p className="text-xs sm:text-sm text-white/85">
+                    <p className="text-xs sm:text-sm text-white">
                       Clean backend architecture
                     </p>
                   </div>
                   <div>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-emerald-400 mb-0.5">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A1A1AA] mb-0.5">
                       03 · Target
                     </p>
-                    <p className="text-xs sm:text-sm text-white/85">
+                    <p className="text-xs sm:text-sm text-white">
                       SDE &amp; Java Backend roles
                     </p>
                   </div>

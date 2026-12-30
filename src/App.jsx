@@ -17,7 +17,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen bg-[#FFFFFF] text-[#0E0E0E] flex flex-col">
+      <div className="relative min-h-screen bg-[#FFFFFF] text-[#0E0E0E] flex flex-col overflow-x-clip">
         <ScrollProgress />
         <Navbar />
 

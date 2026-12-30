@@ -4,49 +4,55 @@ import { portfolioData } from '../data/portfolio'
 import SectionHeading from './SectionHeading'
 import { getShortSkillLabel, SkillLogo } from './SkillIcons'
 
-// Precomputed collision-free organic staggered positions around the central dial
-// Left field: x in [5%, 24%], y in [8%, 88%]
+// Symmetrical 16 Left + 16 Right organic 4x4 staggered honeycomb slots hugging the central dial (x >= 7% prevents edge clipping)
 const LEFT_SLOTS = [
-  { x: 6, y: 9, sz: 44 },
-  { x: 16, y: 7, sz: 40 },
-  { x: 24, y: 12, sz: 42 },
-  { x: 4, y: 25, sz: 42 },
-  { x: 14, y: 22, sz: 46 },
-  { x: 23, y: 28, sz: 40 },
-  { x: 6, y: 41, sz: 40 },
-  { x: 16, y: 39, sz: 44 },
-  { x: 24, y: 45, sz: 42 },
-  { x: 4, y: 56, sz: 44 },
-  { x: 14, y: 55, sz: 40 },
-  { x: 23, y: 61, sz: 46 },
-  { x: 6, y: 72, sz: 42 },
-  { x: 16, y: 71, sz: 40 },
-  { x: 24, y: 77, sz: 42 },
-  { x: 5, y: 87, sz: 40 },
-  { x: 15, y: 86, sz: 44 },
-  { x: 24, y: 89, sz: 38 },
+  { x: 7.5, y: 12, sz: 44 },
+  { x: 15, y: 21, sz: 40 },
+  { x: 22.5, y: 10, sz: 42 },
+  { x: 29.5, y: 20, sz: 42 },
+  { x: 7, y: 35, sz: 42 },
+  { x: 14.5, y: 44, sz: 46 },
+  { x: 22, y: 33, sz: 40 },
+  { x: 28.5, y: 43, sz: 44 },
+  { x: 7, y: 58, sz: 40 },
+  { x: 14.5, y: 67, sz: 44 },
+  { x: 22, y: 56, sz: 42 },
+  { x: 28.5, y: 66, sz: 46 },
+  { x: 7.5, y: 81, sz: 42 },
+  { x: 15, y: 88, sz: 40 },
+  { x: 22.5, y: 79, sz: 44 },
+  { x: 29.5, y: 87, sz: 42 },
 ]
 
-// Right field: x in [76%, 95%], y in [8%, 89%]
+// Exact horizontal mirror of LEFT_SLOTS around x = 50%
 const RIGHT_SLOTS = [
-  { x: 76, y: 10, sz: 42 },
-  { x: 85, y: 7, sz: 40 },
-  { x: 94, y: 11, sz: 44 },
-  { x: 77, y: 26, sz: 46 },
-  { x: 86, y: 23, sz: 40 },
-  { x: 95, y: 28, sz: 42 },
-  { x: 76, y: 42, sz: 40 },
-  { x: 85, y: 39, sz: 44 },
-  { x: 94, y: 45, sz: 40 },
-  { x: 77, y: 58, sz: 42 },
-  { x: 86, y: 56, sz: 46 },
-  { x: 95, y: 62, sz: 40 },
-  { x: 76, y: 74, sz: 44 },
-  { x: 85, y: 72, sz: 40 },
-  { x: 94, y: 78, sz: 42 },
-  { x: 78, y: 87, sz: 40 },
-  { x: 89, y: 88, sz: 44 },
+  { x: 70.5, y: 20, sz: 42 },
+  { x: 77.5, y: 10, sz: 42 },
+  { x: 85, y: 21, sz: 40 },
+  { x: 92.5, y: 12, sz: 44 },
+  { x: 71.5, y: 43, sz: 44 },
+  { x: 78, y: 33, sz: 40 },
+  { x: 85.5, y: 44, sz: 46 },
+  { x: 93, y: 35, sz: 42 },
+  { x: 71.5, y: 66, sz: 46 },
+  { x: 78, y: 56, sz: 42 },
+  { x: 85.5, y: 67, sz: 44 },
+  { x: 93, y: 58, sz: 40 },
+  { x: 70.5, y: 87, sz: 42 },
+  { x: 77.5, y: 79, sz: 44 },
+  { x: 85, y: 88, sz: 40 },
+  { x: 92.5, y: 81, sz: 42 },
 ]
+
+function pickBalancedSlots(slots, count) {
+  if (count <= 0) return []
+  if (count >= slots.length) return slots.slice(0, count)
+  if (count === 1) return [slots[Math.floor(slots.length / 2)]]
+  return Array.from({ length: count }, (_, idx) => {
+    const mapped = Math.round((idx * (slots.length - 1)) / (count - 1))
+    return slots[mapped]
+  })
+}
 
 function RadialToolkitDial({
   totalTools,
@@ -168,8 +174,8 @@ function RadialToolkitDial({
           </motion.div>
         ) : (
           <div>
-            <div className="font-display font-semibold text-3xl xl:text-[2.35rem] tracking-tight leading-none text-[#0E0E0E]">
-              {totalTools} tools.
+            <div className="font-display font-semibold text-3xl xl:text-[2.15rem] tracking-tight leading-none text-[#0E0E0E]">
+              {totalTools} technologies.
             </div>
             <p className="mt-1.5 text-xs xl:text-sm font-medium text-[#6B6B6B] max-w-[190px] mx-auto">
               {activeLabel}
@@ -342,18 +348,19 @@ export default function Skills() {
 
   const activeCategoryLabel =
     activeTab === 'all'
-      ? 'Production stack.'
-      : tabs.find((t) => t.id === activeTab)?.label || 'Production stack.'
+      ? 'Backend to deployment.'
+      : tabs.find((t) => t.id === activeTab)?.label || 'Backend to deployment.'
 
   const desktopPlacedSkills = useMemo(() => {
-    const leftCount = LEFT_SLOTS.length
-    return allSkills.map((skill, idx) => {
-      const slot =
-        idx < leftCount
-          ? LEFT_SLOTS[idx]
-          : RIGHT_SLOTS[idx - leftCount] || RIGHT_SLOTS[RIGHT_SLOTS.length - 1]
-      return { ...skill, slot }
-    })
+    const leftCount = Math.ceil(allSkills.length / 2)
+    const rightCount = allSkills.length - leftCount
+    const balancedLeft = pickBalancedSlots(LEFT_SLOTS, leftCount)
+    const balancedRight = pickBalancedSlots(RIGHT_SLOTS, rightCount)
+    const combinedSlots = [...balancedLeft, ...balancedRight]
+    return allSkills.map((skill, idx) => ({
+      ...skill,
+      slot: combinedSlots[idx] || RIGHT_SLOTS[RIGHT_SLOTS.length - 1],
+    }))
   }, [allSkills])
 
   return (
@@ -363,8 +370,8 @@ export default function Skills() {
     >
       <div className="max-w-[1640px] mx-auto px-5 sm:px-8 lg:px-14">
         <SectionHeading
-          mutedTitle="My toolkit —"
-          title="the stack I build and ship with."
+          mutedTitle="Engineering Stack —"
+          title="systems, frameworks & production tooling."
           align="center"
         />
 

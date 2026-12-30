@@ -84,7 +84,7 @@ export default function Achievements() {
                           delay: idx * 0.1,
                           ease: 'easeInOut',
                         }}
-                        className="w-24 h-24 rounded-full bg-[#0B0C0F] text-emerald-400 border-4 border-white shadow-[0_20px_40px_-14px_rgba(0,0,0,0.4)] grid place-items-center mb-5 cursor-pointer"
+                        className="w-24 h-24 rounded-full bg-[#0E0E0E] text-white border-4 border-white ring-1 ring-[#0E0E0E]/15 shadow-[0_20px_40px_-14px_rgba(0,0,0,0.4)] grid place-items-center mb-5 cursor-pointer group-hover:bg-[#1C1C20] transition-colors"
                       >
                         <Icon className="w-8 h-8" aria-hidden="true" />
                       </motion.div>
@@ -117,7 +117,7 @@ export default function Achievements() {
                       href={item.actionUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-6 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#0E0E0E] hover:text-emerald-700 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0E0E0E] rounded"
+                      className="mt-6 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#0E0E0E] hover:text-[#6B6B6B] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0E0E0E] rounded"
                     >
                       <span>{item.actionLabel}</span>
                       <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />

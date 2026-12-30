@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
 import { portfolioData } from '../data/portfolio'
 import MagneticButton from './MagneticButton'
 
 export default function Navbar() {
+  const shouldReduceMotion = useReducedMotion()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [activeSection, setActiveSection] = useState('hero')
 
@@ -58,9 +59,12 @@ export default function Navbar() {
         className="max-w-[1640px] w-full mx-auto px-5 sm:px-8 lg:px-12 h-[74px] flex items-center justify-between gap-4 relative"
       >
         {/* Left Brand Pill */}
-        <a
+        <motion.a
           href="#hero"
           aria-label="Ankit Kumar home"
+          initial={shouldReduceMotion ? false : { opacity: 0, x: -48 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.9, delay: 1.85, ease: [0.22, 1, 0.36, 1] }}
           className="pointer-events-auto inline-flex items-center gap-2.5 p-1 pr-3.5 rounded-full bg-white/85 backdrop-blur-md shadow-[0_0_0_1px_rgba(0,0,0,0.06)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)] transition-all focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0E0E0E]"
         >
           <span className="w-7 h-7 rounded-full bg-[#0E0E0E] text-white font-display font-semibold text-xs grid place-items-center">
@@ -69,10 +73,15 @@ export default function Navbar() {
           <span className="font-display font-medium text-sm tracking-tight text-[#0E0E0E]">
             {portfolioData.brand}
           </span>
-        </a>
+        </motion.a>
 
         {/* Center Floating White Capsule Pill (Desktop) with Smooth Sliding Dark Pill */}
-        <div className="pointer-events-auto hidden md:flex items-center gap-1 p-1 rounded-full bg-white/82 backdrop-blur-md shadow-[0_0_0_1px_rgba(0,0,0,0.06)]">
+        <motion.div
+          initial={shouldReduceMotion ? false : { opacity: 0, x: -52 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.95, delay: 2.18, ease: [0.22, 1, 0.36, 1] }}
+          className="pointer-events-auto hidden md:flex items-center gap-1 p-1 rounded-full bg-white/82 backdrop-blur-md shadow-[0_0_0_1px_rgba(0,0,0,0.06)]"
+        >
           {navItems.map((link) => {
             const id = link.href.slice(1)
             const isActive = activeSection === id
@@ -96,10 +105,15 @@ export default function Navbar() {
               </a>
             )
           })}
-        </div>
+        </motion.div>
 
         {/* Right Resume CTA Pill + Mobile Toggle */}
-        <div className="pointer-events-auto flex items-center gap-2">
+        <motion.div
+          initial={shouldReduceMotion ? false : { opacity: 0, x: -48 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.9, delay: 2.52, ease: [0.22, 1, 0.36, 1] }}
+          className="pointer-events-auto flex items-center gap-2"
+        >
           <MagneticButton>
             <a
               href={portfolioData.resumeUrl}
@@ -124,7 +138,7 @@ export default function Navbar() {
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
-        </div>
+        </motion.div>
       </nav>
 
       {/* Mobile Drawer */}

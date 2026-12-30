@@ -190,9 +190,6 @@ export const portfolioData = {
         'Hibernate (JPA)',
         'JWT',
         'Swagger (OpenAPI)',
-        'Java Servlets',
-        'JSP',
-        'JDBC',
       ],
     },
     {

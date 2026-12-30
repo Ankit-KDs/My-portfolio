@@ -10,6 +10,7 @@ function FolderProjectCard({
   project,
   index,
   cardRef,
+  veilRef,
   anchorRef,
   onSelectProject,
 }) {
@@ -38,9 +39,17 @@ function FolderProjectCard({
           zIndex: 10 + index,
           transformOrigin: '50% 0%',
         }}
-        className="sticky top-[var(--sticky-top)] lg:static pb-8 sm:pb-12 lg:pb-0 lg:mb-14 last:pb-0 last:lg:mb-0 will-change-transform"
+        className="sticky top-[var(--sticky-top)] lg:relative lg:top-auto pb-8 sm:pb-12 lg:pb-0 lg:mb-14 last:pb-0 last:lg:mb-0 will-change-transform"
       >
-        <div className="max-w-[450px] lg:max-w-[495px] w-full mx-auto lg:mx-0">
+        <div className="relative max-w-[450px] lg:max-w-[495px] w-full mx-auto lg:mx-0">
+          {/* Opaque white exit veil: fades card cleanly into white without exposing backdrop WORK through it */}
+          <div
+            ref={veilRef}
+            aria-hidden="true"
+            style={{ opacity: 0 }}
+            className="pointer-events-none absolute -inset-2 z-30 rounded-3xl bg-[#FFFFFF]"
+          />
+
           {/* Top-Left Folder Tab Notch */}
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-t-xl bg-[#18181B] text-[#D4D4D8] border border-b-0 border-white/[0.08] font-mono text-[11px]">
             <span className="text-[#9A9A9A]">0{index + 1}</span>
@@ -169,6 +178,7 @@ export default function Projects({ onSelectProject }) {
   const projects = portfolioData.projects
 
   const cardRefs = useRef([])
+  const veilRefs = useRef([])
   const anchorRefs = useRef([])
   const pillRefs = useRef([])
 
@@ -234,31 +244,33 @@ export default function Projects({ onSelectProject }) {
         pill.style.filter = ad > 1.45 ? `blur(${((ad - 1.45) * 1.4).toFixed(2)}px)` : 'none'
       })
 
-      // 3. Card fade behavior:
-      //    - Desktop (>= lg): Previous card scrolls upward cleanly (not stacked) & fades out as it passes the top line!
-      //    - Mobile (< lg): Sticky stack where next card glides over the previous card while it fades behind it!
+      // 3. Card fade behavior (uses an opaque white inner veil so cards remain solid and WORK never bleeds through):
+      //    - Desktop (>= lg): Previous card scrolls upward cleanly & fades into white as it climbs past the top line
+      //    - Mobile (< lg): Sticky stack where next card glides over the previous card while it fades behind it
       if (!shouldReduceMotion) {
         if (isDesktop) {
           for (let i = 0; i < cards.length; i++) {
             const card = cards[i]
+            const veil = veilRefs.current[i]
             if (!card) continue
             const rect = card.getBoundingClientRect()
-            // Start fading gently as the card climbs near the top navbar (top < 110px) until its bottom clears the top edge
-            const fadeStart = 110
-            const fadeSpan = Math.max(220, rect.height * 0.72)
+            const fadeStart = 24
+            const fadeSpan = Math.max(200, rect.height * 0.68)
             const exitProgress = clamp((fadeStart - rect.top) / fadeSpan, 0, 1)
-            const opacity = 1 - exitProgress * 0.94
             const scale = 1 - exitProgress * 0.055
-            card.style.opacity = opacity.toFixed(3)
+            card.style.opacity = '1'
             card.style.transform = exitProgress > 0.002 ? `scale(${scale.toFixed(3)})` : 'none'
+            if (veil) veil.style.opacity = (exitProgress * 0.94).toFixed(3)
           }
         } else {
           for (let i = 0; i < cards.length; i++) {
             const card = cards[i]
+            const veil = veilRefs.current[i]
             if (!card) continue
+            card.style.opacity = '1'
             if (i === cards.length - 1) {
-              card.style.opacity = '1'
               card.style.transform = 'none'
+              if (veil) veil.style.opacity = '0'
               continue
             }
             const nextAnchor = anchors[i + 1]
@@ -271,10 +283,9 @@ export default function Projects({ onSelectProject }) {
             const overlap = clamp((coverStart - nextTop) / Math.max(120, coverStart - coverEnd), 0, 1)
 
             const scale = 1 - overlap * 0.085
-            const opacity = 1 - overlap * 0.92
             const yShift = -overlap * 14
-            card.style.opacity = opacity.toFixed(3)
             card.style.transform = `translate3d(0, ${yShift.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`
+            if (veil) veil.style.opacity = (overlap * 0.92).toFixed(3)
           }
         }
       }
@@ -313,25 +324,30 @@ export default function Projects({ onSelectProject }) {
   return (
     <section
       id="projects"
-      className="py-20 sm:py-28 bg-[#FFFFFF] text-[#0E0E0E] border-t border-[#E3E1DB] overflow-x-clip"
+      className="relative scroll-mt-16 py-24 sm:py-28 bg-[#FFFFFF] text-[#0E0E0E] border-t border-[#E3E1DB] overflow-x-clip"
     >
-      <div className="max-w-[1640px] mx-auto px-5 sm:px-8 lg:px-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-        {/* Right Sticky Heading + Kinetic Orbital Selector (Desktop) & Clean Tabs (Mobile) */}
-        <div className="lg:col-span-5 lg:order-2 lg:sticky lg:top-28 lg:text-right">
-          <h2 className="font-display font-semibold text-4xl sm:text-5xl tracking-tight text-[#0E0E0E]">
-            Selected work
-          </h2>
-          <p className="mt-2.5 text-sm sm:text-base text-[#6B6B6B]">
-            Three full-stack builds, from architecture to live deployment.
-          </p>
-          <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#9A9A9A]">
-            SCROLL · OR TAP A PROJECT
-          </p>
+      {/* Stable Sticky Full-Width "WORK" Backdrop Behind All Section Content */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute inset-0 z-0"
+      >
+        <div className="sticky top-[74px] h-[calc(100vh-74px)] w-full flex items-start pt-4 sm:pt-8 lg:pt-0 lg:items-center justify-center overflow-hidden">
+          <span
+            style={{ fontFamily: 'var(--font-editorial)' }}
+            className="font-extrabold uppercase tracking-[-0.03em] leading-none text-[clamp(68px,17.5vw,255px)] text-[#0E0E0E]/80"
+          >
+            WORK
+          </span>
+        </div>
+      </div>
 
+      <div className="relative z-10 max-w-[1640px] mx-auto px-5 sm:px-8 lg:px-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
+        {/* Right Sticky Kinetic Orbital Selector (Desktop) & Quick-Jump Tabs (Mobile) */}
+        <div className="lg:col-span-5 lg:order-2 lg:sticky lg:top-[calc(50vh-115px)] lg:text-right">
           {/* Desktop Kinetic Curved Scroll Selector */}
           <div
             aria-label="Project scroll selector"
-            className="hidden lg:block relative h-[210px] mt-10 select-none"
+            className="hidden lg:block relative h-[210px] select-none"
           >
             {projects.map((proj, index) => {
               const active = index === activeIndex
@@ -378,14 +394,8 @@ export default function Projects({ onSelectProject }) {
             })}
           </div>
 
-          <div className="hidden lg:flex items-center justify-end gap-2 mt-8 font-mono text-xs text-[#9A9A9A] tabular-nums">
-            <span>{String(activeIndex + 1).padStart(2, '0')}</span>
-            <span>/</span>
-            <span>{String(projects.length).padStart(2, '0')}</span>
-          </div>
-
           {/* Mobile Compact Quick-Jump Strip */}
-          <div className="mt-5 flex lg:hidden flex-wrap gap-2">
+          <div className="flex lg:hidden flex-wrap justify-center gap-2">
             {projects.map((proj, index) => {
               const active = index === activeIndex
               return (
@@ -395,8 +405,8 @@ export default function Projects({ onSelectProject }) {
                   onClick={() => handleJump(index)}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
                     active
-                      ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
-                      : 'bg-white text-[#555555] border-[#E3E1DB]'
+                      ? 'bg-[#0E0E0E] text-white border-[#0E0E0E] shadow-md'
+                      : 'bg-white text-[#555555] border-[#E3E1DB] shadow-xs'
                   }`}
                 >
                   <span>0{index + 1}</span>
@@ -416,6 +426,9 @@ export default function Projects({ onSelectProject }) {
               index={index}
               cardRef={(el) => {
                 cardRefs.current[index] = el
+              }}
+              veilRef={(el) => {
+                veilRefs.current[index] = el
               }}
               anchorRef={(el) => {
                 anchorRefs.current[index] = el
